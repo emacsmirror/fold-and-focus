@@ -1,0 +1,152 @@
+#+title: Fold and Focus
+#+options: toc:nil num:nil
+#+toc: headlines t
+
+/(Note: the animated gifs here may not show properly if you're seeing this as =README.org= instead of HTML.)/
+
+* Overview
+
+Fold and Focus helps you navigate Org files and Emacs Lisp files with focused attention: one thing at a time.
+
+** Regular
+#+caption: Regular fold-and-focus in Org Mode
+#+attr_html: :alt fnf-org-regular :title Focus on one subtree's body at a time :align center
+[[./img/fnf-org-regular.gif]]
+
+Whenever you move forward or backward, it:
+
+1. Folds everything.
+2. Expands only the body of the heading you’re currently in.
+3. (Optionally narrow to this subtree.)
+4. Keeps the heading always at a fixed distance from the top of the window.
+   (default: 2 lines when not narrowed, but you can change that).
+
+For this to work with Emacs Lisp files, you need to have the [[https://github.com/alphapapa/outshine][Outshine package]] installed. It gives you an Org Mode look and feel, with colored headings and the possibility to fold and expand Elisp levels as if you were in Org Mode.
+
+** Narrowing
+In both modes, you can optionally also narrow to the subtree you’re currently on.
+
+#+caption: Fancy-narrowed fold-and-focus in Emacs Lisp mode
+#+attr_html: :alt fnf-elisp-fancy :title Focus on one “subtree” at a time :align center
+[[./img/fnf-elisp-fancy.gif]]
+
+This can be done with:
+
+1. regular narrowing, which will actually try [[https://github.com/nflath/recursive-narrow][recursive-narrowing]], if you have it; or
+2. [[https://github.com/Malabarba/fancy-narrow][fancy-narrowing]]
+
+None of these external packages are required if you want it only for Org Mode and are satisfied with regular narrowing or non-narrowing.
+
+Personally, the one I use the most in Org is the non-narrowing version: it’s faster, keeps the bullets-over-asterisks overlays, and still shows me enough context. Reading Org files has become much nicer with that — as did Emacs Lisp, after I adapted it. In Elisp, fancy-narrow often.
+
+** By defun
+Finally, there’re functions for navigation by defun, which always keeps its beginning at exactly the same screen position and, optionally, narrows to it.
+
+#+caption: Navigating by defun in Emacs Lisp mode
+#+attr_html: :alt fnf-elisp-defun :title Focus on one defun at a time :align center
+[[./img/fnf-elisp-defun.gif]]
+
+* Installation
+
+See my page [[https://flandrew.srht.site/listful/software.html][Software]] for the most up-to-date instructions on how to download and install any of my Emacs packages.
+
+Having downloaded and installed the package and its dependencies, adapt the configurations below to your =init.el= file.
+
+#+begin_src emacs-lisp
+(use-package fold-and-focus
+  :demand t
+  :after  (:and org outshine)
+  :bind   (:map org-mode-map
+           ("M-["  . fnf-previous)                  ; In Org I use these more.
+           ("M-]"  . fnf-next)                      ;
+           ("s-["  . fnf-previous-fancy)
+           ("s-]"  . fnf-next-fancy)
+           :map outshine-mode-map
+           ("M-["  . fnf-previous)                  ; In Elisp, these...
+           ("M-]"  . fnf-next)                      ;
+           ("s-["  . fnf-previous-fancy)
+           ("s-]"  . fnf-next-fancy)
+           ("s-;"  . fnf-read-previous-defun-fancy) ; ...and these
+           ("s-'"  . fnf-read-next-defun-fancy)     ;
+           ("s-:"  . fnf-read-previous-defun)
+           ("s-\"" . fnf-read-next-defun)))
+#+end_src
+
+Then you may want to add these to the variable =org-speed-commands-user=:
+
+#+begin_src emacs-lisp
+("[" fnf-previous)
+("]" fnf-next)
+(";" fnf-previous-fancy)
+("'" fnf-next-fancy)
+#+end_src
+
+Your outshine, if you use it, needs to have something like this:
+#+begin_src emacs-lisp
+(use-package outshine
+  :demand t
+  :after  (:or outline org-mode)
+  :hook   ((emacs-lisp-mode lisp-mode) . outshine-mode))
+#+end_src
+
+And then add something like this to =outshine-speed-commands-user=:
+#+begin_src emacs-lisp
+("[" . fnf-previous)                   ; I use these more...
+("]" . fnf-next)                       ;
+("{" . fnf-previous-fancy)
+("}" . fnf-next-fancy)
+(";" . fnf-read-previous-defun-fancy)  ; ...and these
+("'" . fnf-read-next-defun-fancy)      ;
+#+end_src
+
+These keys only work when you are exactly at the beginning of a heading: asterisks in org, 3+ semicolons in Emacs Lisp.
+
+Alternative if you don’t have ‘use-package’:
+#+begin_src emacs-lisp
+(require 'fold-and-focus)
+#+end_src
+
+and bind keys accordingly. (I recommend use-package, though.)
+
+Note that to get out of the fancy or regular narrowing, either navigate with a non-narrowing key or run ~M-x widen~ — which you can variously map, and defaults to {{{kbd(w)}}} in the speed commands. Oh, and {{{kbd(?)}}} at speed commands shows you all keys available. Try it.
+
+* Technical notes
+
+Do you use =fancy-narrow=? There seems to be a bug when saving buffers while fancy-narrowed.
+
+If you have this problem, I wrote this function and advice, which solved it for me. You may want to try it and, if it works, add it to your =init.el=.
+
+#+begin_src emacs-lisp
+(defun fnf-save-buffer-detecting-fancy-narrow (orig-fun &optional args)
+  "Detects if you’re fancy-narrowed before saving."
+  (interactive)
+  (if (not (and (fboundp 'fancy-narrow-active-p)
+                (fancy-narrow-active-p)))
+      (apply orig-fun args)
+    (save-excursion
+      (save-restriction
+        (let ((b fancy-narrow--beginning)
+              (e fancy-narrow--end))
+          (prog2
+              (fancy-widen)
+              (apply orig-fun args)
+            (fancy-narrow-to-region b e)))))))
+
+(advice-add 'save-buffer :around
+            #'fnf-save-buffer-detecting-fancy-narrow)
+#+end_src
+
+* Contributing
+
+See my page [[https://flandrew.srht.site/listful/software.html][Software]] for information about how to contribute to any of my Emacs packages.
+
+* License
+
+This project follows the [[https://reuse.software/][REUSE]] [[https://reuse.software/spec][Specification]] ([[https://reuse.software/faq][FAQ]]), which in turn is built upon [[https://spdx.org][SPDX]].
+
+Therefore, license and copyright information can be found in:
+- each file's comment header, or
+- an adjacent file of the same name with the additional extension =.license=, or
+- the =.reuse/dep5= file
+
+The full text of the licenses can be found in the =LICENSES= subdirectory.

@@ -85,6 +85,11 @@
                               "https://flandrew.srht.site/listful/sw-emacs"
                               "fold-and-focus")))
 
+(defconst fnf-version
+  (eval-when-compile
+    (lm-version (or load-file-name buffer-file-name)))
+  "This version of Fold and Focus.")
+
 (defcustom fnf-recenter-position 2
   "Number of lines from the top of the window where focused headings will be."
   :type  'integer

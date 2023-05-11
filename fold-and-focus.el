@@ -6,7 +6,7 @@
 ;;---------------------------------------------------------------------------
 ;; Author:            flandrew
 ;; Created:           2021-06-11
-;; Version:           0.5.0
+;; Version:           0.5.1
 ;; Homepage:          <https://flandrew.srht.site/listful/software.html>
 ;; Keywords:          outlines, convenience
 ;; Package-Requires:  ((emacs "25.1") (org "9.0"))

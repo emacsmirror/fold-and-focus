@@ -62,7 +62,9 @@
 ;;; Code:
 ;;;; Libraries
 
-(require 'org)
+(require 'lisp-mnt) ; ‘lm-summary’, ‘lm-version’
+(require 'org)      ; ‘org-next-visible-heading’, ‘org-display-outline-path’,
+;;                    ‘org-previous-visible-heading’, ‘org-narrow-to-subtree’
 
 
 ;;;; User options

@@ -2,7 +2,7 @@
 #+options: toc:nil num:nil
 #+toc: headlines t
 
-/(Note: the animated gifs here may not show properly if you're seeing this as =README.org= instead of HTML.)/
+/(Note: if you're seeing this as a local =README.org= instead of [[https://flandrew.srht.site/listful/sw-emacs-fold-and-focus.html][online as HTML]], the animated gifs may not be rendered properly, and the images may be altogether missing.)/
 
 * Overview
 

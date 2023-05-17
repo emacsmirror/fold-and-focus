@@ -9,7 +9,7 @@
 ;; Version:           0.5.1
 ;; Homepage:          <https://flandrew.srht.site/listful/software.html>
 ;; Keywords:          outlines, convenience
-;; Package-Requires:  ((emacs "25.1") (org "9.0"))
+;; Package-Requires:  ((emacs "25.1"))
 ;;---------------------------------------------------------------------------
 
 ;; This file is part of Fold and Focus, which is NOT part of GNU Emacs.

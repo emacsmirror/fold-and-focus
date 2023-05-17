@@ -233,7 +233,8 @@ If NARROW-OPTION is :reg or :fancy, narrow accordingly."
                                   (org-narrow-to-subtree)))
                         (:fancy (when (fboundp 'org-fancy-narrow-to-subtree)
                                   (org-fancy-narrow-to-subtree)
-                                  (setq fancy-narrow--help-string nil))))
+                                  (with-no-warnings
+                                    (setq fancy-narrow--help-string nil)))))
                       (unless (bound-and-true-p org-sticky-header-mode)
                         (org-display-outline-path)))))
 

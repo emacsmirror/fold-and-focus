@@ -66,6 +66,34 @@
 (require 'org)      ; ‘org-next-visible-heading’, ‘org-display-outline-path’,
 ;;                    ‘org-previous-visible-heading’, ‘org-narrow-to-subtree’
 
+;; Silent "not known to be defined" compiler warnings
+(declare-function fancy-narrow-to-region       "fancy-narrow" (start end))
+(declare-function fancy-widen                  "fancy-narrow" ())
+(declare-function org-next-visible-heading     "org"          (arg))
+(declare-function org-previous-visible-heading "org"          (arg))
+(declare-function outshine-narrow-to-subtree   "outshine"     ())
+(declare-function outshine-speed-move-safe     "outshine"     (cmd))
+
+;; These two were introduced somewhen after 8.2.10 and before or at 9.0.3
+(when (version< org-version "9.0.3")
+  (defun org-next-visible-heading (arg)
+    "Move to the next visible heading.
+This function wraps `outline-next-visible-heading' with
+`org-with-limited-levels' in order to skip over inline tasks and
+respect customization of `org-odd-levels-only'."
+    (interactive "p")
+    (org-with-limited-levels
+     (outline-next-visible-heading arg)))
+
+  (defun org-previous-visible-heading (arg)
+    "Move to the previous visible heading.
+This function wraps `outline-previous-visible-heading' with
+`org-with-limited-levels' in order to skip over inline tasks and
+respect customization of `org-odd-levels-only'."
+    (interactive "p")
+    (org-with-limited-levels
+     (outline-previous-visible-heading arg))))
+
 
 ;;;; User options
 

@@ -66,7 +66,7 @@
 (require 'org)      ; ‘org-next-visible-heading’, ‘org-display-outline-path’,
 ;;                    ‘org-previous-visible-heading’, ‘org-narrow-to-subtree’
 
-;; Silent "not known to be defined" compiler warnings
+;; Silence "not known to be defined" compiler warnings
 (declare-function fancy-narrow-to-region       "fancy-narrow" (start end))
 (declare-function fancy-widen                  "fancy-narrow" ())
 (declare-function org-next-visible-heading     "org"          (arg))

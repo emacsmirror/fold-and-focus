@@ -5,10 +5,16 @@
 /(Note: if you're seeing this as a local =README.org= instead of [[https://flandrew.srht.site/listful/sw-emacs-fold-and-focus.html][online as HTML]], the animated gifs may not be rendered properly, and the images may be altogether missing.)/
 
 * Overview
+:PROPERTIES:
+:custom_id:          overview
+:END:
 
 Fold and Focus helps you navigate Org files and Emacs Lisp files with focused attention: one thing at a time.
 
 ** Regular
+:PROPERTIES:
+:custom_id:          regular
+:END:
 #+caption: Regular fold-and-focus in Org Mode
 #+attr_html: :alt fnf-org-regular :title Focus on one subtree's body at a time :align center
 [[./img/fnf-org-regular.gif]]
@@ -24,6 +30,9 @@ Whenever you move forward or backward, it:
 For this to work with Emacs Lisp files, you need to have the [[https://github.com/alphapapa/outshine][Outshine package]] installed. It gives you an Org Mode look and feel, with colored headings and the possibility to fold and expand Elisp levels as if you were in Org Mode.
 
 ** Narrowing
+:PROPERTIES:
+:custom_id:          narrowing
+:END:
 In both modes, you can optionally also narrow to the subtree you’re currently on.
 
 #+caption: Fancy-narrowed fold-and-focus in Emacs Lisp mode
@@ -40,6 +49,9 @@ None of these external packages are required if you want it only for Org Mode an
 Personally, the one I use the most in Org is the non-narrowing version: it’s faster, keeps the bullets-over-asterisks overlays, and still shows me enough context. Reading Org files has become much nicer with that — as did Emacs Lisp, after I adapted it. In Elisp, fancy-narrow often.
 
 ** By defun
+:PROPERTIES:
+:custom_id:          by-defun
+:END:
 Finally, there’re functions for navigation by defun, which always keeps its beginning at exactly the same screen position and, optionally, narrows to it.
 
 #+caption: Navigating by defun in Emacs Lisp mode
@@ -47,6 +59,9 @@ Finally, there’re functions for navigation by defun, which always keeps its be
 [[./img/fnf-elisp-defun.gif]]
 
 * Installation
+:PROPERTIES:
+:custom_id:          installation
+:END:
 
 See my page [[https://flandrew.srht.site/listful/software.html][Software]] for the most up-to-date instructions on how to download and install any of my Emacs packages.
 
@@ -111,6 +126,9 @@ and bind keys accordingly. (I recommend use-package, though.)
 Note that to get out of the fancy or regular narrowing, either navigate with a non-narrowing key or run ~M-x widen~ — which you can variously map, and defaults to {{{kbd(w)}}} in the speed commands. Oh, and {{{kbd(?)}}} at speed commands shows you all keys available. Try it.
 
 * Technical notes
+:PROPERTIES:
+:custom_id:          technical-notes
+:END:
 
 Do you use =fancy-narrow=? There seems to be a bug when saving buffers while fancy-narrowed.
 
@@ -137,10 +155,16 @@ If you have this problem, I wrote this function and advice, which solved it for 
 #+end_src
 
 * Contributing
+:PROPERTIES:
+:custom_id:          contributing
+:END:
 
 See my page [[https://flandrew.srht.site/listful/software.html][Software]] for information about how to contribute to any of my Emacs packages.
 
 * License
+:PROPERTIES:
+:custom_id:          license
+:END:
 
 This project follows the [[https://reuse.software/][REUSE]] [[https://reuse.software/spec][Specification]] ([[https://reuse.software/faq][FAQ]]), which in turn is built upon [[https://spdx.org][SPDX]].
 

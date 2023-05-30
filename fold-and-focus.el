@@ -63,8 +63,8 @@
 ;;; Code:
 ;;;; Libraries
 
-(require 'lisp-mnt) ; ‘lm-summary’, ‘lm-version’
-(require 'org)      ; ‘org-display-outline-path’, ‘org-narrow-to-subtree’
+(require 'outline)
+(require 'lisp-mnt) ; ‘lm-summary’, ‘lm-version’, ‘lm-homepage’
 
 
 ;;;; Symbols from other packages

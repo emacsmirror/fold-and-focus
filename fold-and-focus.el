@@ -6,7 +6,7 @@
 ;;---------------------------------------------------------------------------
 ;; Author:            flandrew
 ;; Created:           2021-06-11
-;; Version:           0.5.3
+;; Version:           1.0-git
 ;; Homepage:          <https://flandrew.srht.site/listful/software.html>
 ;; Keywords:          outlines, convenience
 ;; Package-Requires:  ((emacs "25.1"))
@@ -46,8 +46,9 @@
 
 ;;; Acknowledgments:
 ;;
-;; Function ‘fnf-fancy-narrow-to-subtree’ was copied from Outshine's
-;; ‘outshine-narrow-to-subtree’, and adapted with an added "fancy-" prefix.
+;; Function ‘fold-and-focus-fancy-narrow-to-subtree’ was copied from
+;; Outshine's ‘outshine-narrow-to-subtree’, and adapted with an added
+;; "fancy-" prefix.
 ;;
 ;; About outshine:
 ;;   SPDX-FileCopyrightText:  © Thorsten Jolitz and contributors
@@ -122,12 +123,12 @@ respect customization of `org-odd-levels-only'."
                               "https://flandrew.srht.site/listful/sw-emacs"
                               "fold-and-focus")))
 
-(defconst fnf-version
+(defconst fold-and-focus-version
   (eval-when-compile
     (lm-version (or load-file-name buffer-file-name)))
   "This version of Fold and Focus.")
 
-(defcustom fnf-recenter-position 2
+(defcustom fold-and-focus-recenter-position 2
   "Number of lines from the top of the window where focused headings will be."
   :type  'integer
   :group 'fold-and-focus)
@@ -137,7 +138,7 @@ respect customization of `org-odd-levels-only'."
 ;;;;; Borrowed
 
 ;; From ‘outshine-narrow-to-subtree’, with added "fancy-" prefix.
-(defun fnf-fancy-narrow-to-subtree ()
+(defun fold-and-focus-fancy-narrow-to-subtree ()
   "Fancy-narrow buffer to subtree at point."
   (interactive)
   (if (outline-on-heading-p)
@@ -150,20 +151,20 @@ respect customization of `org-odd-levels-only'."
 
 ;;;;; Auxiliary
 
-(defun fnf-fancy-widen-maybe ()
+(defun fold-and-focus-fancy-widen-maybe ()
   "Decide whether to ‘fancy-widen’."
   (and (fboundp 'fancy-narrow-active-p)
        (fancy-narrow-active-p)
        (fancy-widen)))
 
-(defun fnf-reg-widen-maybe ()
+(defun fold-and-focus-reg-widen-maybe ()
   "Decide whether to widen."
   (when (buffer-narrowed-p)
     (if (fboundp 'recursive-widen)
         (recursive-widen)
       (widen))))
 
-(defun fnf-check-my-mode (&optional function-name)
+(defun fold-and-focus-check-my-mode (&optional function-name)
   "Check whether you are in a mode where fold-and-focus will work.
 Optionally, give a FUNCTION-NAME in the error message."
   (or (eq major-mode 'org-mode)
@@ -178,10 +179,10 @@ Optionally, give a FUNCTION-NAME in the error message."
 ;;;;; Core
 ;;;;;; Specific to Emacs Lisp
 
-(defun fnf-read-defun (&optional narrow-option)
+(defun fold-and-focus-read-defun (&optional narrow-option)
   "In Emacs Lisp mode, focus on defun to read it.
 If NARROW-OPTION is :reg or :fancy, narrow accordingly."
-  (recenter-top-bottom fnf-recenter-position)
+  (recenter-top-bottom fold-and-focus-recenter-position)
   (pcase narrow-option
     (:reg   (if (fboundp 'recursive-narrow-to-defun)
                 (recursive-narrow-to-defun)
@@ -189,29 +190,29 @@ If NARROW-OPTION is :reg or :fancy, narrow accordingly."
     (:fancy (when (fboundp 'fancy-narrow-to-defun)
               (fancy-narrow-to-defun)))))
 
-(defun fnf-read--goto-defun (e b &optional narrow-option)
+(defun fold-and-focus-read--goto-defun (e b &optional narrow-option)
   "Go to defun ending in E and beginning in B.
 If NARROW-OPTION is :reg or :fancy, narrow accordingly."
-  (fnf-fancy-widen-maybe)
+  (fold-and-focus-fancy-widen-maybe)
   (pcase narrow-option
-    (:reg   (fnf-reg-widen-maybe))
-    (:fancy (fnf-fancy-widen-maybe)))
+    (:reg   (fold-and-focus-reg-widen-maybe))
+    (:fancy (fold-and-focus-fancy-widen-maybe)))
   (end-of-defun e)
   (beginning-of-defun b)
   (when (outline-invisible-p)
     (outline-show-entry)
     (end-of-defun e)
     (beginning-of-defun b))
-  (fnf-read-defun narrow-option))
+  (fold-and-focus-read-defun narrow-option))
 
 ;;;;;; For both modes
 
-(defun fnf-fold-and-show-children (&optional narrow-option)
+(defun fold-and-focus-fold-and-show-children (&optional narrow-option)
   "Fold and show children.
 If NARROW-OPTION is :reg or :fancy, narrow accordingly."
-  (fnf-fancy-widen-maybe)
+  (fold-and-focus-fancy-widen-maybe)
   (pcase narrow-option
-    (:reg  (fnf-reg-widen-maybe)))
+    (:reg  (fold-and-focus-reg-widen-maybe)))
   (next-logical-line)
   (pcase major-mode
     ('emacs-lisp-mode (outshine-speed-move-safe
@@ -220,13 +221,13 @@ If NARROW-OPTION is :reg or :fancy, narrow accordingly."
   (outline-hide-subtree)
   (outline-show-children))
 
-(defun fnf-read-entry (&optional narrow-option)
+(defun fold-and-focus-read-entry (&optional narrow-option)
   "Focus on entry to read it.
 If NARROW-OPTION is :reg or :fancy, narrow accordingly."
   (outline-hide-subtree)
   (outline-show-children)
   (outline-show-entry)
-  (recenter-top-bottom fnf-recenter-position)
+  (recenter-top-bottom fold-and-focus-recenter-position)
   (pcase major-mode
     ;; Note: Ideally, it should detect whether the next thing is a defun or
     ;; on a ;;;+ commented-heading and treat the former as a subheading of the
@@ -235,7 +236,7 @@ If NARROW-OPTION is :reg or :fancy, narrow accordingly."
     ('emacs-lisp-mode (pcase narrow-option
                         (:reg   (outshine-narrow-to-subtree))
                         (:fancy (when (fboundp 'fancy-narrow-to-region)
-                                  (fnf-fancy-narrow-to-subtree)))))
+                                  (fold-and-focus-fancy-narrow-to-subtree)))))
     ('org-mode        (pcase narrow-option
                         (:reg   (if (fboundp 'recursive-narrow-or-widen-dwim)
                                     (recursive-narrow-or-widen-dwim)
@@ -247,117 +248,117 @@ If NARROW-OPTION is :reg or :fancy, narrow accordingly."
                       (unless (bound-and-true-p org-sticky-header-mode)
                         (org-display-outline-path)))))
 
-(defun fnf-fold-and-read-previous-entry (&optional narrow-option)
+(defun fold-and-focus-fold-and-read-previous-entry (&optional narrow-option)
   "Fold and read previous entry.
 If NARROW-OPTION is :reg or :fancy, narrow accordingly."
-  (fnf-fold-and-show-children narrow-option)
+  (fold-and-focus-fold-and-show-children narrow-option)
   (pcase major-mode
     ('emacs-lisp-mode (outshine-speed-move-safe
                        'outline-previous-visible-heading))
     ('org-mode        (org-previous-visible-heading 1)))
-  (fnf-read-entry narrow-option))
+  (fold-and-focus-read-entry narrow-option))
 
-(defun fnf-fold-and-read-next-entry (&optional narrow-option)
+(defun fold-and-focus-fold-and-read-next-entry (&optional narrow-option)
   "Fold and read next entry.
 If NARROW-OPTION is :reg or :fancy, narrow accordingly."
-  (fnf-fold-and-show-children narrow-option)
+  (fold-and-focus-fold-and-show-children narrow-option)
   (pcase major-mode
     ('emacs-lisp-mode (outshine-speed-move-safe
                        'outline-next-visible-heading))
     ('org-mode        (org-next-visible-heading 1)))
-  (fnf-read-entry narrow-option))
+  (fold-and-focus-read-entry narrow-option))
 
 
 ;;;;; The ones to keybind
 
 ;;;;;; Navigation by subtree
 ;;;###autoload
-(defun fnf-previous ()
+(defun fold-and-focus-previous ()
   "When in ‘org-mode’ or ‘outshine-mode’: fold all, read previous entry.
 No further narrowing."
   (interactive)
-  (fnf-check-my-mode this-command)
-  (fnf-fold-and-read-previous-entry))
+  (fold-and-focus-check-my-mode this-command)
+  (fold-and-focus-fold-and-read-previous-entry))
 
 ;;;###autoload
-(defun fnf-next ()
+(defun fold-and-focus-next ()
   "When in ‘org-mode’ or ‘outshine-mode’: fold all, read next entry.
 No further narrowing."
   (interactive)
-  (fnf-check-my-mode this-command)
-  (fnf-fold-and-read-next-entry))
+  (fold-and-focus-check-my-mode this-command)
+  (fold-and-focus-fold-and-read-next-entry))
 
 ;;;###autoload
-(defun fnf-previous-fancy ()
+(defun fold-and-focus-previous-fancy ()
   "When in ‘org-mode’ or ‘outshine-mode’: fold all, read previous entry.
 Fancy-narrow to it."
   (interactive)
-  (fnf-check-my-mode this-command)
-  (fnf-fold-and-read-previous-entry :fancy))
+  (fold-and-focus-check-my-mode this-command)
+  (fold-and-focus-fold-and-read-previous-entry :fancy))
 
 ;;;###autoload
-(defun fnf-next-fancy ()
+(defun fold-and-focus-next-fancy ()
   "When in ‘org-mode’ or ‘outshine-mode’: fold all, read next entry.
 Fancy-narrow to it."
   (interactive)
-  (fnf-check-my-mode this-command)
-  (fnf-fold-and-read-next-entry :fancy))
+  (fold-and-focus-check-my-mode this-command)
+  (fold-and-focus-fold-and-read-next-entry :fancy))
 
 ;;;###autoload
-(defun fnf-previous-reg ()
+(defun fold-and-focus-previous-reg ()
   "When in ‘org-mode’ or ‘outshine-mode’: fold all, read previous entry.
 Regular-narrow to it (recursive-narrow is used, if you have it)."
   (interactive)
-  (fnf-check-my-mode this-command)
-  (fnf-fold-and-read-previous-entry :reg))
+  (fold-and-focus-check-my-mode this-command)
+  (fold-and-focus-fold-and-read-previous-entry :reg))
 
 ;;;###autoload
-(defun fnf-next-reg ()
+(defun fold-and-focus-next-reg ()
   "When in ‘org-mode’ or ‘outshine-mode’: fold all, read next entry.
 Regular-narrow to it (recursive-narrow is used, if you have it)."
   (interactive)
-  (fnf-check-my-mode this-command)
-  (fnf-fold-and-read-next-entry :reg))
+  (fold-and-focus-check-my-mode this-command)
+  (fold-and-focus-fold-and-read-next-entry :reg))
 
 ;;;;;; Navigation by defuns
 
 ;;;###autoload
-(defun fnf-read-previous-defun (&optional narrow-option)
+(defun fold-and-focus-read-previous-defun (&optional narrow-option)
   "In Emacs Lisp mode, move to the beginning of the previous defun.
 If NARROW-OPTION is :reg or :fancy, narrow accordingly."
   (interactive)
-  (fnf-read--goto-defun 1 2 narrow-option))
+  (fold-and-focus-read--goto-defun 1 2 narrow-option))
 
 ;;;###autoload
-(defun fnf-read-next-defun (&optional narrow-option)
+(defun fold-and-focus-read-next-defun (&optional narrow-option)
   "In Emacs Lisp mode, move to the beginning of the next defun.
 If NARROW-OPTION is :reg or :fancy, narrow accordingly."
   (interactive)
-  (fnf-read--goto-defun 2 1 narrow-option))
+  (fold-and-focus-read--goto-defun 2 1 narrow-option))
 
 ;;;###autoload
-(defun fnf-read-previous-defun-fancy ()
+(defun fold-and-focus-read-previous-defun-fancy ()
   "In Emacs Lisp mode, fancy-narrow to the beginning of the previous defun."
   (interactive)
-  (fnf-read--goto-defun 1 2 :fancy))
+  (fold-and-focus-read--goto-defun 1 2 :fancy))
 
 ;;;###autoload
-(defun fnf-read-next-defun-fancy ()
+(defun fold-and-focus-read-next-defun-fancy ()
   "In Emacs Lisp mode, fancy-narrow to the beginning of the next defun."
   (interactive)
-  (fnf-read--goto-defun 2 1 :fancy))
+  (fold-and-focus-read--goto-defun 2 1 :fancy))
 
 ;;;###autoload
-(defun fnf-read-previous-defun-reg ()
+(defun fold-and-focus-read-previous-defun-reg ()
   "In Emacs Lisp mode, narrow to the beginning of the previous defun."
   (interactive)
-  (fnf-read--goto-defun 1 2 :reg))
+  (fold-and-focus-read--goto-defun 1 2 :reg))
 
 ;;;###autoload
-(defun fnf-read-next-defun-reg ()
+(defun fold-and-focus-read-next-defun-reg ()
   "In Emacs Lisp mode, narrow to the beginning of the next defun."
   (interactive)
-  (fnf-read--goto-defun 2 1 :reg))
+  (fold-and-focus-read--goto-defun 2 1 :reg))
 
 
 ;;;; Wrapping up

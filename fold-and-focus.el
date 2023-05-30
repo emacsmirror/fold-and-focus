@@ -70,10 +70,10 @@
 ;;;; Symbols from other packages
 
 ;; Silence "not known to be defined" compiler warnings
-(declare-function fancy-narrow-to-region       "fancy-narrow" (start end))
-(declare-function fancy-widen                  "fancy-narrow" ())
-(declare-function outshine-narrow-to-subtree   "outshine"     ())
-(declare-function outshine-speed-move-safe     "outshine"     (cmd))
+(declare-function fancy-narrow-to-region     "ext:fancy-narrow" (start end))
+(declare-function fancy-widen                "ext:fancy-narrow" ())
+(declare-function outshine-narrow-to-subtree "ext:outshine"     ())
+(declare-function outshine-speed-move-safe   "ext:outshine"     (cmd))
 
 
 ;;;; Package metadata

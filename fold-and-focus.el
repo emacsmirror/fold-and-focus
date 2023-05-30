@@ -105,28 +105,30 @@ respect customization of `org-odd-levels-only'."
          (outline-previous-visible-heading arg))))))
 
 
+;;;; Package metadata
+
+(defconst fold-and-focus--name "Fold and Focus")
+
+(defconst fold-and-focus--dot-el
+  (format "%s.el" (file-name-sans-extension (eval-and-compile
+                                              (or load-file-name
+                                                  buffer-file-name)))))
+(defconst fold-and-focus--readme-org
+  (expand-file-name "README.org" (file-name-directory fold-and-focus--dot-el)))
+
+(defconst fold-and-focus--summary  (lm-summary  fold-and-focus--dot-el))
+(defconst fold-and-focus--version  (lm-version  fold-and-focus--dot-el))
+(defconst fold-and-focus--homepage (lm-homepage fold-and-focus--dot-el))
+
+
 ;;;; User options
 
 (defgroup fold-and-focus nil
-  (eval-when-compile
-    (lm-summary (or load-file-name buffer-file-name)))
+  (format "%s." fold-and-focus--summary)
   :group 'convenience
-  :group 'outlines
   :link  '(emacs-library-link :tag "Lisp file" "fold-and-focus.el")
-  :link  `(file-link :tag "README.org"
-                     ,(expand-file-name "README.org"
-                                        (file-name-directory
-                                         (or load-file-name
-                                             buffer-file-name))))
-  :link  `(url-link  :tag "Homepage"
-                     ,(format "%s-%s.html"
-                              "https://flandrew.srht.site/listful/sw-emacs"
-                              "fold-and-focus")))
-
-(defconst fold-and-focus-version
-  (eval-when-compile
-    (lm-version (or load-file-name buffer-file-name)))
-  "This version of Fold and Focus.")
+  :link  `(file-link :tag "README.org" ,fold-and-focus--readme-org)
+  :link  `(url-link  :tag "Homepage"   ,fold-and-focus--homepage))
 
 (defcustom fold-and-focus-recenter-position 2
   "Number of lines from the top of the window where focused headings will be."

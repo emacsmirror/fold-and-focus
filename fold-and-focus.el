@@ -64,8 +64,7 @@
 ;;;; Libraries
 
 (require 'lisp-mnt) ; ‘lm-summary’, ‘lm-version’
-(require 'org)      ; ‘org-next-visible-heading’, ‘org-display-outline-path’,
-;;                    ‘org-previous-visible-heading’, ‘org-narrow-to-subtree’
+(require 'org)      ; ‘org-display-outline-path’, ‘org-narrow-to-subtree’
 
 
 ;;;; Symbols from other packages
@@ -73,36 +72,8 @@
 ;; Silence "not known to be defined" compiler warnings
 (declare-function fancy-narrow-to-region       "fancy-narrow" (start end))
 (declare-function fancy-widen                  "fancy-narrow" ())
-(declare-function org-next-visible-heading     "org"          (arg))
-(declare-function org-previous-visible-heading "org"          (arg))
 (declare-function outshine-narrow-to-subtree   "outshine"     ())
 (declare-function outshine-speed-move-safe     "outshine"     (cmd))
-
-
-;;;; Backports
-
-;; These two were introduced somewhen after 8.2.10 and before or at 9.0.3
-(eval-and-compile
-  (when (version< org-version "9.0.3")
-    (unless (fboundp 'org-next-visible-heading)
-      (defun org-next-visible-heading (arg)
-        "Move to the next visible heading.
-This function wraps `outline-next-visible-heading' with
-`org-with-limited-levels' in order to skip over inline tasks and
-respect customization of `org-odd-levels-only'."
-        (interactive "p")
-        (org-with-limited-levels
-         (outline-next-visible-heading arg))))
-
-    (unless (fboundp 'org-previous-visible-heading)
-      (defun org-previous-visible-heading (arg)
-        "Move to the previous visible heading.
-This function wraps `outline-previous-visible-heading' with
-`org-with-limited-levels' in order to skip over inline tasks and
-respect customization of `org-odd-levels-only'."
-        (interactive "p")
-        (org-with-limited-levels
-         (outline-previous-visible-heading arg))))))
 
 
 ;;;; Package metadata
@@ -219,7 +190,8 @@ If NARROW-OPTION is :reg or :fancy, narrow accordingly."
   (pcase major-mode
     ('emacs-lisp-mode (outshine-speed-move-safe
                        'outline-previous-visible-heading))
-    ('org-mode        (org-previous-visible-heading 1)))
+    ('org-mode        (org-with-limited-levels
+                       (outline-previous-visible-heading 1))))
   (outline-hide-subtree)
   (outline-show-children))
 
@@ -257,7 +229,8 @@ If NARROW-OPTION is :reg or :fancy, narrow accordingly."
   (pcase major-mode
     ('emacs-lisp-mode (outshine-speed-move-safe
                        'outline-previous-visible-heading))
-    ('org-mode        (org-previous-visible-heading 1)))
+    ('org-mode        (org-with-limited-levels
+                       (outline-previous-visible-heading 1))))
   (fold-and-focus-read-entry narrow-option))
 
 (defun fold-and-focus-fold-and-read-next-entry (&optional narrow-option)
@@ -267,7 +240,8 @@ If NARROW-OPTION is :reg or :fancy, narrow accordingly."
   (pcase major-mode
     ('emacs-lisp-mode (outshine-speed-move-safe
                        'outline-next-visible-heading))
-    ('org-mode        (org-next-visible-heading 1)))
+    ('org-mode        (org-with-limited-levels
+                       (outline-next-visible-heading 1))))
   (fold-and-focus-read-entry narrow-option))
 
 

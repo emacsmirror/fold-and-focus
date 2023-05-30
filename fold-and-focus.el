@@ -190,8 +190,7 @@ If NARROW-OPTION is :reg or :fancy, narrow accordingly."
   (pcase major-mode
     ('emacs-lisp-mode (outshine-speed-move-safe
                        'outline-previous-visible-heading))
-    ('org-mode        (org-with-limited-levels
-                       (outline-previous-visible-heading 1))))
+    ('org-mode        (outline-previous-visible-heading 1)))
   (outline-hide-subtree)
   (outline-show-children))
 
@@ -229,8 +228,7 @@ If NARROW-OPTION is :reg or :fancy, narrow accordingly."
   (pcase major-mode
     ('emacs-lisp-mode (outshine-speed-move-safe
                        'outline-previous-visible-heading))
-    ('org-mode        (org-with-limited-levels
-                       (outline-previous-visible-heading 1))))
+    ('org-mode        (outline-previous-visible-heading 1)))
   (fold-and-focus-read-entry narrow-option))
 
 (defun fold-and-focus-fold-and-read-next-entry (&optional narrow-option)
@@ -240,8 +238,7 @@ If NARROW-OPTION is :reg or :fancy, narrow accordingly."
   (pcase major-mode
     ('emacs-lisp-mode (outshine-speed-move-safe
                        'outline-next-visible-heading))
-    ('org-mode        (org-with-limited-levels
-                       (outline-next-visible-heading 1))))
+    ('org-mode        (outline-next-visible-heading 1)))
   (fold-and-focus-read-entry narrow-option))
 
 

@@ -207,19 +207,22 @@ If NARROW-OPTION is :reg or :fancy, narrow accordingly."
     ;; latter. Coding this is a bit more complicated, so we’ll leave it as
     ;; just headings for now.
     ('emacs-lisp-mode (pcase narrow-option
-                        (:reg   (outshine-narrow-to-subtree))
+                        (:reg   (when (fboundp 'outshine-narrow-to-subtree)
+                                  (outshine-narrow-to-subtree)))
                         (:fancy (when (fboundp 'fancy-narrow-to-region)
                                   (fold-and-focus-fancy-narrow-to-subtree)))))
     ('org-mode        (pcase narrow-option
                         (:reg   (if (fboundp 'recursive-narrow-or-widen-dwim)
                                     (recursive-narrow-or-widen-dwim)
-                                  (org-narrow-to-subtree)))
+                                  (when (fboundp 'org-narrow-to-subtree)
+                                    (org-narrow-to-subtree))))
                         (:fancy (when (fboundp 'org-fancy-narrow-to-subtree)
                                   (org-fancy-narrow-to-subtree)
                                   (with-no-warnings
                                     (setq fancy-narrow--help-string nil)))))
                       (unless (bound-and-true-p org-sticky-header-mode)
-                        (org-display-outline-path)))))
+                        (when (fboundp 'org-display-outline-path)
+                          (org-display-outline-path))))))
 
 (defun fold-and-focus-fold-and-read-previous-entry (&optional narrow-option)
   "Fold and read previous entry.

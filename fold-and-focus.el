@@ -363,6 +363,73 @@ If NARROW-OPTION is :reg or :fancy, narrow accordingly."
   (fold-and-focus-read--goto-defun 2 1 :reg))
 
 
+;;;;; See README
+
+;;;###autoload
+(defun fold-and-focus-see-readme (&optional heading narrow)
+  "Open fold-and-focus's README.org file.
+Search for the file in fold-and-focus.el's directory.
+
+If found, open it read-only.
+
+If optional argument HEADING is passed, try to navigate to the
+heading after opening it. HEADING should be a string.
+
+If optional argument NARROW is non-nil, narrow to that heading.
+This argument has no effect if HEADING is nil or not found.
+
+Examples:
+  (fold-and-focus-see-readme \"News\" t)
+  (fold-and-focus-see-readme \"Installation\")"
+  (interactive)
+  (let ((readme fold-and-focus--readme-org))
+    (if (file-exists-p readme)
+        (let ((pr (make-progress-reporter
+                   (format "Opening %s ... "
+                           (abbreviate-file-name readme)))))
+          (find-file-read-only readme)
+          (when heading
+            (fold-and-focus--goto-org-heading heading narrow))
+          (progress-reporter-done pr))
+      (message "Couldn't find %s's README.org" fold-and-focus--name))))
+
+(defun fold-and-focus--goto-org-heading (heading &optional narrow)
+  "Navigate to org HEADING and optionally NARROW to it."
+  (let* ((hrx (format "^[*]+ %s" heading))
+         (pos (save-match-data
+                (save-excursion
+                  (save-restriction
+                    (widen)
+                    (goto-char (point-max))
+                    (re-search-backward hrx nil t 1))))))
+    (when pos
+      (widen)
+      (goto-char pos)
+      (if (and narrow (fboundp 'org-narrow-to-subtree))
+          (org-narrow-to-subtree)
+        (recenter-top-bottom 1))
+      (when (fboundp 'outline-show-subtree)
+        (outline-show-subtree)))))
+
+
+;;;;; See News
+
+;;;###autoload
+(defun fold-and-focus-see-news ()
+  "See the News in fold-and-focus's README.org file."
+  (interactive)
+  (fold-and-focus-see-readme "News" 'narrow)
+  (let ((cmds '(outline-hide-subtree
+                outline-show-children
+                outline-next-heading
+                outline-show-subtree)))
+    (and (fboundp (nth 0 cmds))
+         (fboundp (nth 1 cmds))
+         (fboundp (nth 2 cmds))
+         (fboundp (nth 3 cmds))
+         (mapc #'funcall cmds))))
+
+
 ;;;; Wrapping up
 
 (provide 'fold-and-focus)

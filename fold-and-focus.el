@@ -118,7 +118,7 @@
 (defconst fold-and-focus--homepage (lm-homepage fold-and-focus--dot-el))
 
 
-;;;; User options
+;;;; Customizable variables
 
 (defgroup fold-and-focus nil
   (format "%s." fold-and-focus--summary)

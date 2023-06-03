@@ -70,6 +70,29 @@
 (require 'lisp-mnt) ; ‘lm-summary’, ‘lm-version’, ‘lm-homepage’
 
 
+;;;; Obsolete symbols
+
+(let ((new 'fold-and-focus)
+      (old 'fnf)
+      (ver "1.0"))
+  (mapc (lambda (sym) (define-obsolete-variable-alias
+                   (intern (format "%s-%s" old sym))
+                   (intern (format "%s-%s" new sym)) ver))
+        '(recenter-position))
+  (mapc (lambda (sym) (define-obsolete-function-alias
+                   (intern (format "%s-%s" old sym))
+                   (intern (format "%s-%s" new sym)) ver))
+        '(check-my-mode
+          fold-and-show-children         reg-widen-maybe
+          fold-and-read-next-entry       fancy-widen-maybe
+          fold-and-read-previous-entry   fancy-narrow-to-subtree
+          next                next-fancy                next-reg
+          previous            previous-fancy            previous-reg
+          read-next-defun     read-next-defun-fancy     read-next-defun-reg
+          read-previous-defun read-previous-defun-fancy read-previous-defun-reg
+          read-defun  read-entry)))
+
+
 ;;;; Symbols from other packages
 
 ;; Silence "not known to be defined" compiler warnings

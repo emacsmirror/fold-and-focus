@@ -37,6 +37,9 @@
 ;;   (find-file-read-only-other-frame  "README.org")   <--- C-x C-e here¹, or
 ;;   (find-file-read-only-other-window "README.org")   <--- C-x C-e here¹
 ;;
+;; or from any buffer:
+;;   M-x fold-and-focus-see-readme
+;;
 ;; or read it online:
 ;;   <https://flandrew.srht.site/listful/sw-emacs-fold-and-focus.html>
 ;;

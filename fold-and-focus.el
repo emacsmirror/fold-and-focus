@@ -6,7 +6,7 @@
 ;;---------------------------------------------------------------------------
 ;; Author:            flandrew
 ;; Created:           2021-06-11
-;; Version:           1.0
+;; Version:           1.0.1-git2024.08.01
 ;; Homepage:          <https://flandrew.srht.site/listful/software.html>
 ;; Keywords:          outlines, convenience
 ;; Package-Requires:  ((emacs "25.1"))
@@ -75,10 +75,12 @@
 (let ((new 'fold-and-focus)
       (old 'fnf)
       (ver "1.0"))
+
   (mapc (lambda (sym) (define-obsolete-variable-alias
                    (intern (format "%s-%s" old sym))
                    (intern (format "%s-%s" new sym)) ver))
         '(recenter-position))
+
   (mapc (lambda (sym) (define-obsolete-function-alias
                    (intern (format "%s-%s" old sym))
                    (intern (format "%s-%s" new sym)) ver))

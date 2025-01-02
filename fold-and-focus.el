@@ -135,8 +135,9 @@
 
 (defcustom fold-and-focus-recenter-position 2
   "Number of lines from the top of the window where focused headings will be."
-  :type  'integer
-  :group 'fold-and-focus)
+  :package-version '(fold-and-focus "1.0.0")
+  :group 'fold-and-focus
+  :type  'integer)
 
 
 ;;;; Functions

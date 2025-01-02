@@ -69,7 +69,7 @@
 ;;;; Libraries
 
 (require 'outline)
-(require 'lisp-mnt) ; ‘lm-summary’, ‘lm-version’, ‘lm-homepage’
+(require 'lisp-mnt)  ; ‘lm-summary’, ‘lm-homepage’, ‘lm-version’, ‘lm-header’
 
 
 ;;;; Obsolete symbols
@@ -108,18 +108,20 @@
 
 ;;;; Package metadata
 
-(defconst fold-and-focus--name "Fold and Focus")
+(defvar fold-and-focus--name "Fold and Focus")
 
-(defconst fold-and-focus--dot-el
+(defvar fold-and-focus--dot-el
   (format "%s.el" (file-name-sans-extension (eval-and-compile
                                               (or load-file-name
                                                   buffer-file-name)))))
-(defconst fold-and-focus--readme-org
+(defvar fold-and-focus--readme-org
   (expand-file-name "README.org" (file-name-directory fold-and-focus--dot-el)))
 
-(defconst fold-and-focus--summary  (lm-summary  fold-and-focus--dot-el))
-(defconst fold-and-focus--version  (lm-version  fold-and-focus--dot-el))
-(defconst fold-and-focus--homepage (lm-homepage fold-and-focus--dot-el))
+(defvar fold-and-focus--summary  (lm-summary   fold-and-focus--dot-el))
+(defvar fold-and-focus--homepage (lm-homepage  fold-and-focus--dot-el))
+(defvar fold-and-focus--version  (lm-with-file fold-and-focus--dot-el
+                                   (or (lm-header "package-version")
+                                       (lm-version))))
 
 
 ;;;; Customizable variables

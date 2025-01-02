@@ -165,7 +165,7 @@ See my page [[https://flandrew.srht.site/listful/software.html][Software]] for i
 :PROPERTIES:
 :custom_id:          news
 :END:
-** 1.0
+** 1.0.0
 *** Fold and Focus Breaking News
 
 To help preserve separation of namespaces, the prefixes of Fold and Focus's functions and variables have all changed from ‘fnf-’ to ‘fold-and-focus-’.
@@ -181,7 +181,6 @@ You may also want to have a look at customizations you may have made in Fold and
 - (customize-group "fold-and-focus")  ;<--C-x C-e
 
 *Note*: The old symbols have for now been marked as obsolete and aliased to the new ones to avoid any sudden breakage. However, these aliases may be removed without further notice. So if any of the adjustments above apply to you, better do them already, before new releases.
-
 *** New commands brought by this version
 - =fold-and-focus-see-news ()=
 - =fold-and-focus-see-readme (&optional heading narrow)=

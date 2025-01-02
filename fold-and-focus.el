@@ -76,16 +76,16 @@
 
 (let ((new 'fold-and-focus)
       (old 'fnf)
-      (ver "1.0"))
+      (ver "1.0.0"))
 
   (mapc (lambda (sym) (define-obsolete-variable-alias
-                   (intern (format "%s-%s" old sym))
-                   (intern (format "%s-%s" new sym)) ver))
+                        (intern (format "%s-%s" old sym))
+                        (intern (format "%s-%s" new sym)) ver))
         '(recenter-position))
 
   (mapc (lambda (sym) (define-obsolete-function-alias
-                   (intern (format "%s-%s" old sym))
-                   (intern (format "%s-%s" new sym)) ver))
+                        (intern (format "%s-%s" old sym))
+                        (intern (format "%s-%s" new sym)) ver))
         '(check-my-mode
           fold-and-show-children         reg-widen-maybe
           fold-and-read-next-entry       fancy-widen-maybe

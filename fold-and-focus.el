@@ -9,7 +9,7 @@
 ;; Keywords:  outlines, convenience
 ;; Homepage:  <https://flandrew.srht.site/listful/software.html>
 ;;---------------------------------------------------------------------------
-;; Package-Version:  1.0.1-rc1
+;; Package-Version:  1.0.1
 ;; Package-Requires: ((emacs "25.1"))
 ;;---------------------------------------------------------------------------
 
@@ -384,11 +384,7 @@ If optional argument HEADING is passed, try to navigate to the
 heading after opening it. HEADING should be a string.
 
 If optional argument NARROW is non-nil, narrow to that heading.
-This argument has no effect if HEADING is nil or not found.
-
-Examples:
-  (fold-and-focus-see-readme \"News\" t)
-  (fold-and-focus-see-readme \"Installation\")"
+This argument has no effect if HEADING is nil or not found."
   (interactive)
   (let ((readme fold-and-focus--readme-org))
     (if (file-exists-p readme)
@@ -417,7 +413,11 @@ Examples:
           (org-narrow-to-subtree)
         (recenter-top-bottom 1))
       (when (fboundp 'outline-show-subtree)
-        (outline-show-subtree)))))
+        (outline-show-subtree))
+      (when (fboundp 'org-flag-drawer)
+        (save-excursion
+          (forward-line 1)
+          (org-flag-drawer t))))))
 
 
 ;;;;; See News
@@ -427,10 +427,14 @@ Examples:
   "See the News in fold-and-focus's README.org file."
   (interactive)
   (fold-and-focus-see-readme "News" 'narrow)
+  (fold-and-focus--display-org-subtree))
+
+(defun fold-and-focus--display-org-subtree ()
+  "Selectively display org subtree."
   (let ((cmds '(outline-hide-subtree
                 outline-show-children
                 outline-next-heading
-                outline-show-subtree)))
+                outline-show-branches)))
     (and (fboundp (nth 0 cmds))
          (fboundp (nth 1 cmds))
          (fboundp (nth 2 cmds))

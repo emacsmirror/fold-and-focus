@@ -1,28 +1,32 @@
 ;;; fold-and-focus.el --- Focused navigation of Org and Emacs Lisp files -*- lexical-binding: t -*-
 
-;; SPDX-FileCopyrightText:  © flandrew <https://keyoxide.org/191F5B3E212EF1E515C19918AF32B9A5C1CCCB2D>
+;; SPDX-FileCopyrightText: © flandrew <https://flandrew.srht.site/listful>
+
+;;---------------------------------------------------------------------------
+;; Author:    flandrew
+;; Created:   2021-06-11
+;; Updated:   2025-01-02
+;; Keywords:  outlines, convenience
+;; Homepage:  <https://flandrew.srht.site/listful/software.html>
+;;---------------------------------------------------------------------------
+;; Package-Version:  1.0.1-rc1
+;; Package-Requires: ((emacs "25.1"))
+;;---------------------------------------------------------------------------
+
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 
-;;---------------------------------------------------------------------------
-;; Author:            flandrew
-;; Created:           2021-06-11
-;; Version:           1.0.1-git2024.08.01
-;; Homepage:          <https://flandrew.srht.site/listful/software.html>
-;; Keywords:          outlines, convenience
-;; Package-Requires:  ((emacs "25.1"))
-;;---------------------------------------------------------------------------
-
-;; This file is part of Fold and Focus, which is NOT part of GNU Emacs.
-
-;; This program is free software: you can redistribute it and/or modify it
-;; under the terms of the GNU General Public License as published by the Free
-;; Software Foundation, either version 3 of the License, or (at your option)
-;; any later version.
+;; This file is free software; you can redistribute it and/or modify
+;; it under the terms of the GNU General Public License as published
+;; by the Free Software Foundation, either version 3 of the License,
+;; or (at your option) any later version.
 ;;
-;; This program is distributed in the hope that it will be useful, but WITHOUT
-;; ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
-;; FITNESS FOR A PARTICULAR PURPOSE. For more details, see the full license at
-;; either LICENSES/GPL-3.0-or-later.txt or <https://www.gnu.org/licenses/>.
+;; This file is distributed in the hope that it will be useful,
+;; but WITHOUT ANY WARRANTY; without even the implied warranty of
+;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+;; GNU General Public License for more details.
+;;
+;; You should have received a copy of the GNU General Public License
+;; along with this file. If not, see <https://www.gnu.org/licenses/>.
 
 ;;; Commentary:
 ;;
@@ -32,10 +36,8 @@
 ;;
 ;;;; For all the details, please do see the README
 ;;
-;; Open it easily with any of the below:
-;;   (find-file-read-only              "README.org")   <--- C-x C-e here¹, or
-;;   (find-file-read-only-other-frame  "README.org")   <--- C-x C-e here¹, or
-;;   (find-file-read-only-other-window "README.org")   <--- C-x C-e here¹
+;; Open it easily with:
+;;   (find-file-read-only "README.org")   <--- C-x C-e here¹
 ;;
 ;; or from any buffer:
 ;;   M-x fold-and-focus-see-readme
@@ -324,6 +326,7 @@ Regular-narrow to it (recursive-narrow is used, if you have it)."
   (fold-and-focus-check-my-mode this-command)
   (fold-and-focus-fold-and-read-next-entry :reg))
 
+
 ;;;;;; Navigation by defuns
 
 ;;;###autoload

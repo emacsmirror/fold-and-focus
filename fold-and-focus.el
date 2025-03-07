@@ -138,8 +138,7 @@
 It uses ‘recenter-top-bottom’, so a negative number will be interpreted as
 number of lines from the bottom of the window."
   :package-version '(fold-and-focus "1.0.0")
-  :group 'fold-and-focus
-  :type  'integer)
+  :type 'integer)
 
 
 ;;;; Functions

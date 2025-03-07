@@ -5,11 +5,11 @@
 ;;---------------------------------------------------------------------------
 ;; Author:    flandrew
 ;; Created:   2021-06-11
-;; Updated:   2025-01-02
+;; Updated:   2025-03-07
 ;; Keywords:  outlines, convenience
 ;; Homepage:  <https://flandrew.srht.site/listful/software.html>
 ;;---------------------------------------------------------------------------
-;; Package-Version:  1.0.1
+;; Package-Version:  1.0.2-git
 ;; Package-Requires: ((emacs "25.1"))
 ;;---------------------------------------------------------------------------
 
@@ -134,7 +134,9 @@
   :link  `(url-link  :tag "Homepage"   ,fold-and-focus--homepage))
 
 (defcustom fold-and-focus-recenter-position 2
-  "Number of lines from the top of the window where focused headings will be."
+  "Number of lines from the top of the window where focused headings will be.
+It uses ‘recenter-top-bottom’, so a negative number will be interpreted as
+number of lines from the bottom of the window."
   :package-version '(fold-and-focus "1.0.0")
   :group 'fold-and-focus
   :type  'integer)

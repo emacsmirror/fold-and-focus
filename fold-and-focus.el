@@ -5,11 +5,11 @@
 ;;---------------------------------------------------------------------------
 ;; Author:    flandrew
 ;; Created:   2021-06-11
-;; Updated:   2025-03-07
+;; Updated:   2025-03-26
 ;; Keywords:  outlines, convenience
 ;; Homepage:  <https://flandrew.srht.site/listful/software.html>
 ;;---------------------------------------------------------------------------
-;; Package-Version:  1.0.2
+;; Package-Version:  1.0.3-git
 ;; Package-Requires: ((emacs "25.1"))
 ;;---------------------------------------------------------------------------
 
@@ -33,6 +33,11 @@
 ;; Fold and Focus helps you navigate Org files and Emacs Lisp files with
 ;; focused attention: one thing at a time. You can navigate by heading or
 ;; by defun, optionally narrowing to it as you go.
+;;
+;; As you navigate, the heading you move to will be recentered, so you'll
+;; always have it at a fixed position. Its contents will be shown.
+;;
+;; The heading you came from will be folded and won't distract you.
 ;;
 ;;;; For all the details, please do see the README
 ;;

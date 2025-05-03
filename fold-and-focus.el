@@ -5,11 +5,11 @@
 ;;---------------------------------------------------------------------------
 ;; Author:    flandrew
 ;; Created:   2021-06-11
-;; Updated:   2025-03-26
+;; Updated:   2025-05-03
 ;; Keywords:  outlines, convenience
 ;; Homepage:  <https://flandrew.srht.site/listful/software.html>
 ;;---------------------------------------------------------------------------
-;; Package-Version:  1.0.3
+;; Package-Version:  1.0.3.1-git
 ;; Package-Requires: ((emacs "25.1"))
 ;;---------------------------------------------------------------------------
 
@@ -60,7 +60,7 @@
 ;; Outshine's ‘outshine-narrow-to-subtree’, and adapted with an added
 ;; "fancy-" prefix.
 ;;
-;; About outshine:
+;; outshine
 ;;   SPDX-FileCopyrightText:  © Thorsten Jolitz and contributors
 ;;   SPDX-License-Identifier: GPL-2.0-or-later
 ;;   Author:                  Thorsten Jolitz

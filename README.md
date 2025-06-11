@@ -1,6 +1,5 @@
 
-
-# Fold and Focus — Focused navigation of Org and Emacs Lisp files
+# Fold and Focus — Focused navigation in Org, Markdown, and Elisp
 
 [Read Fold and Focus's README here](https://flandrew.srht.site/listful/sw-emacs-fold-and-focus.html).
 

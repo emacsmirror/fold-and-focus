@@ -6,14 +6,14 @@
 
 * Overview
 :PROPERTIES:
-:custom_id:          overview
+:custom_id:     overview
 :END:
 
-Fold and Focus helps you navigate Org files and Emacs Lisp files with focused attention: one thing at a time.
+Fold and Focus helps you navigate Org, Markdown, and Emacs Lisp files with focused attention: one thing at a time.
 
 ** Regular
 :PROPERTIES:
-:custom_id:          regular
+:custom_id:     regular
 :END:
 #+caption: Regular fold-and-focus in Org Mode
 #+attr_html: :alt org-regular :title Focus on one subtree's body at a time :align center
@@ -31,7 +31,7 @@ For this to work with Emacs Lisp files, you need to have the [[https://github.co
 
 ** Narrowing
 :PROPERTIES:
-:custom_id:          narrowing
+:custom_id:     narrowing
 :END:
 In both modes, you can optionally also narrow to the subtree you’re currently on.
 
@@ -44,13 +44,16 @@ This can be done with:
 1. regular narrowing, which will actually try [[https://github.com/nflath/recursive-narrow][recursive-narrowing]], if you have it; or
 2. [[https://github.com/Malabarba/fancy-narrow][fancy-narrowing]]
 
-None of these external packages are required if you want it only for Org Mode and are satisfied with regular narrowing or non-narrowing.
+None of these external packages are required if you want it only for Org or Markdown modes, and are satisfied with regular narrowing or non-narrowing.
 
-Personally, the one I use the most in Org is the non-narrowing version: it’s faster, keeps the bullets-over-asterisks overlays, and still shows me enough context. Reading Org files has become much nicer with that — as did Emacs Lisp, after I adapted it. In Elisp, fancy-narrow often.
+Personally, the one I use the most in Org is the non-narrowing version: it’s faster, keeps the bullets-over-asterisks overlays, and still shows me enough context. Reading Org files has become much nicer with that.
 
+In Markdown, I usually either fancy-narrow or don't narrow.
+
+In Elisp, I fancy-narrow often.
 ** By defun
 :PROPERTIES:
-:custom_id:          by-defun
+:custom_id:     by-defun
 :END:
 Finally, there’re functions for navigation by defun, which always keeps its beginning at exactly the same screen position and, optionally, narrows to it.
 
@@ -60,7 +63,7 @@ Finally, there’re functions for navigation by defun, which always keeps its be
 
 * Installation
 :PROPERTIES:
-:custom_id:          installation
+:custom_id:     installation
 :END:
 
 See my page [[https://flandrew.srht.site/listful/software.html][Software]] for the most up-to-date instructions on how to download and install any of my Emacs packages.
@@ -76,6 +79,11 @@ Having downloaded and installed the package and its dependencies, adapt the conf
            ("M-]"  . fold-and-focus-next)                      ;
            ("s-["  . fold-and-focus-previous-fancy)
            ("s-]"  . fold-and-focus-next-fancy)
+           :map markdown-mode-map
+           ("M-["  . fold-and-focus-previous)                  ; In Markdown I use all of these
+           ("M-]"  . fold-and-focus-next)                      ;
+           ("s-["  . fold-and-focus-previous-fancy)            ;
+           ("s-]"  . fold-and-focus-next-fancy)                ;
            :map outshine-mode-map
            ("M-["  . fold-and-focus-previous)                  ; In Elisp, these...
            ("M-]"  . fold-and-focus-next)                      ;
@@ -86,6 +94,8 @@ Having downloaded and installed the package and its dependencies, adapt the conf
            ("s-:"  . fold-and-focus-read-previous-defun)
            ("s-\"" . fold-and-focus-read-next-defun)))
 #+end_src
+
+Note that you'll need to have required =org=, =markdown-mode=, and =outshine= for the above to work.
 
 Then you may want to add these to the variable =org-speed-commands-user=:
 
@@ -116,14 +126,14 @@ And then add something like this to =outshine-speed-commands-user=:
 
 These keys only work when you are exactly at the beginning of a heading: asterisks in org, 3+ semicolons in Emacs Lisp.
 
-Alternative if you don’t have ‘use-package’:
+Alternative if you don’t have =use-package=:
 #+begin_src emacs-lisp
 (require 'fold-and-focus)
 #+end_src
 
-and bind keys accordingly. (I recommend use-package, though.)
+and bind keys accordingly. (I recommend =use-package=, though.)
 
-Note that to get out of the fancy or regular narrowing, either navigate with a non-narrowing key or run ~M-x widen~ — which you can variously map, and defaults to {{{kbd(w)}}} in the speed commands. Oh, and {{{kbd(?)}}} at speed commands shows you all keys available. Try it.
+Note that to get out of the fancy or regular narrowing, either navigate with a non-narrowing key or run {{{kbd(M-x)}}} =widen= — which you can variously map, and defaults to {{{kbd(w)}}} in the speed commands. Oh, and {{{kbd(?)}}} at speed commands shows you all keys available. Try it.
 
 * Technical notes
 :PROPERTIES:
@@ -156,7 +166,7 @@ If you have this problem, I wrote this function and advice, which solved it for 
 
 * Contributing
 :PROPERTIES:
-:custom_id:          contributing
+:custom_id:     contributing
 :END:
 
 See my page [[https://flandrew.srht.site/listful/software.html][Software]] for information about how to contribute to any of my Emacs packages.
@@ -187,7 +197,7 @@ You may also want to have a look at customizations you may have made in Fold and
 
 * License
 :PROPERTIES:
-:custom_id:          license
+:custom_id:     license
 :END:
 
 This project follows the [[https://reuse.software/][REUSE]] [[https://reuse.software/spec][Specification]] ([[https://reuse.software/faq][FAQ]]), which in turn is built upon [[https://spdx.org][SPDX]].

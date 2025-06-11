@@ -135,34 +135,52 @@ and bind keys accordingly. (I recommend =use-package=, though.)
 
 Note that to get out of the fancy or regular narrowing, either navigate with a non-narrowing key or run {{{kbd(M-x)}}} =widen= — which you can variously map, and defaults to {{{kbd(w)}}} in the speed commands. Oh, and {{{kbd(?)}}} at speed commands shows you all keys available. Try it.
 
-* Technical notes
+* Notes about fancy-narrow
 :PROPERTIES:
-:custom_id:          technical-notes
+:custom_id:     notes-about-fancy-narrow
 :END:
 
-Do you use =fancy-narrow=? There seems to be a bug when saving buffers while fancy-narrowed.
+** Possible bug when saving
+:PROPERTIES:
+:custom_id:     possible-bug-when-saving
+:END:
 
-If you have this problem, I wrote this function and advice, which solved it for me. You may want to try it and, if it works, add it to your =init.el=.
+Do you use =fancy-narrow=? Then you may see a bug when saving buffers while fancy-narrowed.
+
+In this case, you may want to try the following command and advice:
 
 #+begin_src emacs-lisp
 (defun fold-and-focus-save-buffer-detecting-fancy-narrow (orig-fun &optional args)
-  "Detects if you’re fancy-narrowed before saving."
+  "Detect if you're fancy-narrowed before saving.
+If so, then fancy-widen, save, and fancy-narrow again."
   (interactive)
   (if (not (and (fboundp 'fancy-narrow-active-p)
                 (fancy-narrow-active-p)))
       (apply orig-fun args)
     (save-excursion
-      (save-restriction
-        (let ((b fancy-narrow--beginning)
-              (e fancy-narrow--end))
-          (prog2
-              (fancy-widen)
-              (apply orig-fun args)
-            (fancy-narrow-to-region b e)))))))
+      (let ((b fancy-narrow--beginning)
+            (e fancy-narrow--end))
+        (prog2
+            (fancy-widen)
+            (apply orig-fun args)
+          (fancy-narrow-to-region b e))))))
 
 (advice-add 'save-buffer :around
             #'fold-and-focus-save-buffer-detecting-fancy-narrow)
 #+end_src
+
+If that works for you, add it to your =init.el=.
+
+** Lack of support
+:PROPERTIES:
+:custom_id:     lack-of-support
+:END:
+
+You should know that =fancy-narrow= is an unsupported package that hasn't been updated by Artur Malabarba since 2017.
+
+Yet it works well for me. I like it and still use it.
+
+This is why I include it in =fold-and-focus= as an option.
 
 * Contributing
 :PROPERTIES:

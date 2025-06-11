@@ -191,27 +191,49 @@ See my page [[https://flandrew.srht.site/listful/software.html][Software]] for i
 
 * News
 :PROPERTIES:
-:custom_id:          news
+:custom_id:     news
 :END:
+** 1.1.0 (unreleased — not yet tagged)
+This release adds Markdown support.
+
+It also adds support for derived modes.
+
+So you can now enjoy focused navigation when in:
+- =org-mode= and derived
+- =markdown-mode= and derived (including =gfm-mode=)
+- =emacs-lisp-mode= and derived (if =outshine-mode= is on)
+
+*** New commands brought by this version
+This release brings these new commands:
+**** fold-and-focus-fancy-narrow-to-org-subtree =()=
+Fancy-narrow to current org subtree.
+**** fold-and-focus-fancy-narrow-to-md-subtree =()=
+Fancy-narrow to current markdown subtree.
+*** Renamed function
+This function has been renamed:
+**** fold-and-focus-fancy-narrow-to-subtree =()=
+It's now named =fold-and-focus-fancy-narrow-to-el-subtree=.
+Use it to fancy-narrow to current elisp comments subtree.
 ** 1.0.0
 *** Fold and Focus Breaking News
 
-To help preserve separation of namespaces, the prefixes of Fold and Focus's functions and variables have all changed from ‘fnf-’ to ‘fold-and-focus-’.
+To help preserve separation of namespaces, the prefixes of Fold and Focus's functions and variables have all changed from =fnf-= to =fold-and-focus-=.
 
 There's nothing to do if:
 - this is your first install of Fold and Focus or
 - you haven't customized any variables, nor bound keys
 
-If, however, you have added anywhere (for example, in your init.el) settings that use the old prefix, simply update them to use the new prefix. Just replace ‘fnf-’ with ‘fold-and-focus-’.
+If, however, you have added anywhere (for example, in your init.el) settings that use the old prefix, simply update them to use the new prefix. Just replace =fnf-= with =fold-and-focus-=.
 
 You may also want to have a look at customizations you may have made in Fold and Focus group. Use either of:
-- M-x customize-group RET fold-and-focus RET
-- (customize-group "fold-and-focus")  ;<--C-x C-e
+- {{{kbd(M-x)}}} =customize-group= {{{kbd(RET)}}} =fold-and-focus= {{{kbd(RET)}}}
+- =(customize-group "fold-and-focus")  ;<--C-x C-e=
 
 *Note*: The old symbols have for now been marked as obsolete and aliased to the new ones to avoid any sudden breakage. However, these aliases may be removed without further notice. So if any of the adjustments above apply to you, better do them already, before new releases.
 *** New commands brought by this version
-- =fold-and-focus-see-news ()=
-- =fold-and-focus-see-readme (&optional heading narrow)=
+This release brings these new commands:
+**** fold-and-focus-see-news =()=
+**** fold-and-focus-see-readme =(&optional heading narrow)=
 
 * License
 :PROPERTIES:

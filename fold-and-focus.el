@@ -239,7 +239,7 @@ If NARROW-OPTION is :reg or :fancy, narrow accordingly."
 
 (defun fold-and-focus-read--goto-defun (e b &optional narrow-option)
   "Go to defun ending in E and beginning in B.
-If NARROW-OPTION is :reg or :fancy, narrow accordingly."
+If NARROW-OPTION is :reg, try to widen first."
   (fold-and-focus-fancy-widen-maybe)
   (pcase narrow-option
     (:reg   (fold-and-focus-reg-widen-maybe)))
@@ -256,7 +256,7 @@ If NARROW-OPTION is :reg or :fancy, narrow accordingly."
 
 (defun fold-and-focus-fold-and-show-children (&optional narrow-option)
   "Fold and show children.
-If NARROW-OPTION is :reg or :fancy, narrow accordingly."
+If NARROW-OPTION is :reg, try to widen first."
   (fold-and-focus-fancy-widen-maybe)
   (pcase narrow-option
     (:reg  (fold-and-focus-reg-widen-maybe)))

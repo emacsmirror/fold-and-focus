@@ -151,18 +151,18 @@ number of lines from the bottom of the window."
 ;;;; Functions
 ;;;;; Auxiliary
 
-(defun fold-and-focus-fancy-widen-maybe ()
-  "Decide whether to ‘fancy-widen’."
-  (and (fboundp 'fancy-narrow-active-p)
-       (fancy-narrow-active-p)
-       (fancy-widen)))
-
 (defun fold-and-focus-reg-widen-maybe ()
   "Decide whether to widen."
   (when (buffer-narrowed-p)
     (if (fboundp 'recursive-widen)
         (recursive-widen)
       (widen))))
+
+(defun fold-and-focus-fancy-widen-maybe ()
+  "Decide whether to ‘fancy-widen’."
+  (and (fboundp 'fancy-narrow-active-p)
+       (fancy-narrow-active-p)
+       (fancy-widen)))
 
 (defun fold-and-focus-check-my-mode (&optional function-name)
   "Check whether you are in a mode where fold-and-focus will work.
@@ -353,20 +353,6 @@ If NARROW-OPTION is :reg or :fancy, narrow accordingly."
   (fold-and-focus-fold-and-read-next-entry))
 
 ;;;###autoload
-(defun fold-and-focus-previous-fancy ()
-  "Fold all, read previous entry. Fancy-narrow to it."
-  (interactive)
-  (fold-and-focus-check-my-mode this-command)
-  (fold-and-focus-fold-and-read-previous-entry :fancy))
-
-;;;###autoload
-(defun fold-and-focus-next-fancy ()
-  "Fold all, read next entry. Fancy-narrow to it."
-  (interactive)
-  (fold-and-focus-check-my-mode this-command)
-  (fold-and-focus-fold-and-read-next-entry :fancy))
-
-;;;###autoload
 (defun fold-and-focus-previous-reg ()
   "Fold all, read previous entry.
 Narrow to it (recursively, if possible)."
@@ -381,6 +367,20 @@ Narrow to it (recursively, if possible)."
   (interactive)
   (fold-and-focus-check-my-mode this-command)
   (fold-and-focus-fold-and-read-next-entry :reg))
+
+;;;###autoload
+(defun fold-and-focus-previous-fancy ()
+  "Fold all, read previous entry. Fancy-narrow to it."
+  (interactive)
+  (fold-and-focus-check-my-mode this-command)
+  (fold-and-focus-fold-and-read-previous-entry :fancy))
+
+;;;###autoload
+(defun fold-and-focus-next-fancy ()
+  "Fold all, read next entry. Fancy-narrow to it."
+  (interactive)
+  (fold-and-focus-check-my-mode this-command)
+  (fold-and-focus-fold-and-read-next-entry :fancy))
 
 
 ;;;;;; Navigation by defun: Emacs Lisp (Outshine not needed)

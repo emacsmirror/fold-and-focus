@@ -330,8 +330,8 @@ If NARROW-OPTION is :reg or :fancy, narrow accordingly."
   (fold-and-focus-read-entry narrow-option))
 
 
-;;;;; The ones to keybind
-;;;;;; Navigation by subtree: Emacs Lisp (with Outshine), Org, or Markdown
+;;;;; Navigation
+;;;;;; by subtree: Emacs Lisp (with Outshine), Org, or Markdown
 
 ;;;###autoload
 (defun fold-and-focus-previous ()
@@ -378,7 +378,7 @@ Narrow to it (recursively, if possible)."
   (fold-and-focus-fold-and-read-next-entry :fancy))
 
 
-;;;;;; Navigation by defun: Emacs Lisp (Outshine not needed)
+;;;;;; by defun: Emacs Lisp (Outshine not needed)
 
 ;;;###autoload
 (defun fold-and-focus-read-previous-defun (&optional narrow-option)

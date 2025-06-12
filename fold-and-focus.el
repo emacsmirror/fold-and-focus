@@ -285,9 +285,7 @@ If NARROW-OPTION is :reg or :fancy, narrow accordingly."
                     (recursive-narrow-or-widen-dwim)
                   (org-narrow-to-subtree))))
       (:fancy (when (fboundp 'fancy-narrow-to-region)
-                (fold-and-focus-fancy-narrow-to-org-subtree)
-                (with-no-warnings
-                  (setq fancy-narrow--help-string nil)))))
+                (fold-and-focus-fancy-narrow-to-org-subtree))))
     (unless (bound-and-true-p org-sticky-header-mode)
       (when (fboundp 'org-display-outline-path)
         (org-display-outline-path))))
@@ -300,9 +298,7 @@ If NARROW-OPTION is :reg or :fancy, narrow accordingly."
                      (markdown-narrow-to-subtree))
                   (markdown-narrow-to-subtree))))
       (:fancy (when (fboundp 'fancy-narrow-to-region)
-                (fold-and-focus-fancy-narrow-to-md-subtree)
-                (with-no-warnings
-                  (setq fancy-narrow--help-string nil))))))
+                (fold-and-focus-fancy-narrow-to-md-subtree)))))
 
    ((bound-and-true-p outshine-mode)
     (pcase narrow-option

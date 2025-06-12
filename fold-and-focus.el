@@ -9,7 +9,7 @@
 ;; Keywords:  outlines, convenience
 ;; Homepage:  <https://flandrew.srht.site/listful/software.html>
 ;;---------------------------------------------------------------------------
-;; Package-Version:  1.1.1-git
+;; Package-Version:  1.2-git
 ;; Package-Requires: ((emacs "25.1"))
 ;;---------------------------------------------------------------------------
 
@@ -395,6 +395,18 @@ If NARROW-OPTION is :reg or :fancy, narrow accordingly."
   (fold-and-focus-read--goto-defun 2 1 narrow-option))
 
 ;;;###autoload
+(defun fold-and-focus-read-previous-defun-reg ()
+  "In Emacs Lisp mode, narrow to the beginning of the previous defun."
+  (interactive)
+  (fold-and-focus-read--goto-defun 1 2 :reg))
+
+;;;###autoload
+(defun fold-and-focus-read-next-defun-reg ()
+  "In Emacs Lisp mode, narrow to the beginning of the next defun."
+  (interactive)
+  (fold-and-focus-read--goto-defun 2 1 :reg))
+
+;;;###autoload
 (defun fold-and-focus-read-previous-defun-fancy ()
   "In Emacs Lisp mode, fancy-narrow to the beginning of the previous defun."
   (interactive)
@@ -406,17 +418,142 @@ If NARROW-OPTION is :reg or :fancy, narrow accordingly."
   (interactive)
   (fold-and-focus-read--goto-defun 2 1 :fancy))
 
-;;;###autoload
-(defun fold-and-focus-read-previous-defun-reg ()
-  "In Emacs Lisp mode, narrow to the beginning of the previous defun."
-  (interactive)
-  (fold-and-focus-read--goto-defun 1 2 :reg))
+
+;;;;; Minor modes
+;;;;;; Auxiliary
+;;;;;;; Parent keymaps
+
+(defvar fold-and-focus-subtree-nav-map
+  (let ((map (make-sparse-keymap)))
+    (define-key map (kbd "M-[")  #'fold-and-focus-previous)
+    (define-key map (kbd "M-]")  #'fold-and-focus-next)
+    (define-key map (kbd "s-{")  #'fold-and-focus-previous-reg)
+    (define-key map (kbd "s-}")  #'fold-and-focus-next-reg)
+    (define-key map (kbd "s-[")  #'fold-and-focus-previous-fancy)
+    (define-key map (kbd "s-]")  #'fold-and-focus-next-fancy)
+    map)
+  "Keymap for subtree navigation.")
+
+(defvar fold-and-focus-defun-nav-map
+  (let ((map (make-sparse-keymap)))
+    (define-key map (kbd "s-.")  #'fold-and-focus-read-previous-defun)
+    (define-key map (kbd "s-/")  #'fold-and-focus-read-next-defun)
+    (define-key map (kbd "s-:")  #'fold-and-focus-read-previous-defun-reg)
+    (define-key map (kbd "s-\"") #'fold-and-focus-read-next-defun-reg)
+    (define-key map (kbd "s-;")  #'fold-and-focus-read-previous-defun-fancy)
+    (define-key map (kbd "s-'")  #'fold-and-focus-read-next-defun-fancy)
+    map)
+  "Keymap for defun navigation.")
+
+
+;;;;;; Org
+
+(defvar fold-and-focus-org-mode-map
+  (let ((map (make-sparse-keymap)))
+    (set-keymap-parent map fold-and-focus-subtree-nav-map)
+    map)
+  "Keymap for Org mode navigation.")
+
+(defcustom fold-and-focus-org-mode-lighter " ⏿o"
+  "Mode line lighter for ‘fold-and-focus-org-mode’.
+Either a string to display in the mode line when
+‘fold-and-focus-org-mode’ is on, or nil to display nothing."
+  :package-version '(fold-and-focus "1.2.0")
+  :type '(choice (string :tag "Lighter" :value " ⏿o")
+                 (const  :tag "Nothing" nil)))
 
 ;;;###autoload
-(defun fold-and-focus-read-next-defun-reg ()
-  "In Emacs Lisp mode, narrow to the beginning of the next defun."
-  (interactive)
-  (fold-and-focus-read--goto-defun 2 1 :reg))
+(define-minor-mode fold-and-focus-org-mode
+  "Enable keys for ‘fold-and-focus’ in ‘org-mode’ or derived.
+See also ‘fold-and-focus-org-mode-lighter’ and
+‘global-fold-and-focus-org-mode’."
+  :init-value nil
+  :lighter fold-and-focus-org-mode-lighter
+  :keymap  fold-and-focus-org-mode-map)
+
+(defun fold-and-focus--turn-on-org-mode ()
+  "Enable ‘fold-and-focus-org-mode’ globally."
+  (when (derived-mode-p 'org-mode)
+    (fold-and-focus-org-mode)))
+
+;;;###autoload
+(define-globalized-minor-mode global-fold-and-focus-org-mode
+  fold-and-focus-org-mode  fold-and-focus--turn-on-org-mode)
+
+
+;;;;;; Markdown
+
+(defvar fold-and-focus-md-mode-map
+  (let ((map (make-sparse-keymap)))
+    (set-keymap-parent map fold-and-focus-subtree-nav-map)
+    map)
+  "Keymap for Markdown mode navigation.")
+
+(defcustom fold-and-focus-md-mode-lighter " ⏿m"
+  "Mode line lighter for ‘fold-and-focus-md-mode’.
+Either a string to display in the mode line when
+‘fold-and-focus-md-mode’ is on, or nil to display nothing."
+  :package-version '(fold-and-focus "1.2.0")
+  :type '(choice (string :tag "Lighter" :value " ⏿m")
+                 (const  :tag "Nothing" nil)))
+
+;;;###autoload
+(define-minor-mode fold-and-focus-md-mode
+  "Enable keys for ‘fold-and-focus’ in ‘markdown-mode’ or derived.
+See also ‘fold-and-focus-md-mode-lighter’ and
+‘global-fold-and-focus-md-mode’."
+  :init-value nil
+  :lighter fold-and-focus-md-mode-lighter
+  :keymap  fold-and-focus-md-mode-map)
+
+(defun fold-and-focus--turn-on-md-mode ()
+  "Enable ‘fold-and-focus-md-mode’ globally."
+  (when (derived-mode-p 'markdown-mode)
+    (fold-and-focus-md-mode)))
+
+;;;###autoload
+(define-globalized-minor-mode global-fold-and-focus-md-mode
+  fold-and-focus-md-mode  fold-and-focus--turn-on-md-mode)
+
+
+;;;;;; Emacs Lisp
+
+(defvar fold-and-focus-el-mode-map
+  (let ((map (make-sparse-keymap)))
+    (set-keymap-parent
+     map (make-composed-keymap
+          fold-and-focus-defun-nav-map
+          fold-and-focus-subtree-nav-map))
+    map)
+  "Keymap for Emacs Lisp mode navigation.")
+
+(defcustom fold-and-focus-el-mode-lighter " ⏿e"
+  "Mode line lighter for ‘fold-and-focus-el-mode’.
+Either a string to display in the mode line when
+‘fold-and-focus-el-mode’ is on, or nil to display nothing."
+  :package-version '(fold-and-focus "1.2.0")
+  :type '(choice (string :tag "Lighter" :value " ⏿e")
+                 (const  :tag "Nothing" nil)))
+
+;;;###autoload
+(define-minor-mode fold-and-focus-el-mode
+  "Enable keys for ‘fold-and-focus’ in ‘emacs-lisp-mode’ or derived.
+Minor mode ‘outshine-mode’ must also be available, and enabled.
+See also ‘fold-and-focus-el-mode-lighter’ and
+‘global-fold-and-focus-el-mode’."
+  :init-value nil
+  :lighter fold-and-focus-el-mode-lighter
+  :keymap  fold-and-focus-el-mode-map)
+
+(defun fold-and-focus--turn-on-el-mode ()
+  "Enable ‘fold-and-focus-el-mode’ globally."
+  (and (bound-and-true-p outshine-mode)
+       (derived-mode-p 'emacs-lisp-mode)
+       (fold-and-focus-el-mode)))
+
+;;;###autoload
+(define-globalized-minor-mode global-fold-and-focus-el-mode
+  fold-and-focus-el-mode  fold-and-focus--turn-on-el-mode)
 
 
 ;;;;; See README

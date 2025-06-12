@@ -48,9 +48,6 @@ None of these external packages are required if you want it only for Org or Mark
 
 Personally, the one I use the most in Org is the non-narrowing version: it’s faster, keeps the bullets-over-asterisks overlays, and still shows me enough context. Reading Org files has become much nicer with that.
 
-In Markdown, I usually either fancy-narrow or don't narrow.
-
-In Elisp, I fancy-narrow often.
 ** By defun
 :PROPERTIES:
 :custom_id:     by-defun
@@ -70,43 +67,128 @@ See my page [[https://flandrew.srht.site/listful/software.html][Software]] for t
 
 Having downloaded and installed the package and its dependencies, adapt the configurations below to your =init.el= file.
 
+** =fold-and-focus=
+:PROPERTIES:
+:custom_id:     fold-and-focus-declaration
+:END:
+
+*** Previous recommendation
+:PROPERTIES:
+:custom_id:     previous-recommendation
+:END:
+
+In previous versions, you had to map keys yourself — like this:
+
 #+begin_src emacs-lisp
 (use-package fold-and-focus
   :demand t
-  :after  (:and org outshine)
-  :bind   (:map org-mode-map
-           ("M-["  . fold-and-focus-previous)                  ; In Org I use these more.
-           ("M-]"  . fold-and-focus-next)                      ;
-           ("s-["  . fold-and-focus-previous-fancy)
-           ("s-]"  . fold-and-focus-next-fancy)
-           :map markdown-mode-map
-           ("M-["  . fold-and-focus-previous)                  ; In Markdown I use all of these
-           ("M-]"  . fold-and-focus-next)                      ;
-           ("s-["  . fold-and-focus-previous-fancy)            ;
-           ("s-]"  . fold-and-focus-next-fancy)                ;
-           :map outshine-mode-map
-           ("M-["  . fold-and-focus-previous)                  ; In Elisp, these...
-           ("M-]"  . fold-and-focus-next)                      ;
-           ("s-["  . fold-and-focus-previous-fancy)
-           ("s-]"  . fold-and-focus-next-fancy)
-           ("s-;"  . fold-and-focus-read-previous-defun-fancy) ; ...and these
-           ("s-'"  . fold-and-focus-read-next-defun-fancy)     ;
-           ("s-:"  . fold-and-focus-read-previous-defun)
-           ("s-\"" . fold-and-focus-read-next-defun)))
+  :after org
+  :bind (;; Add fold-and-focus keys to this keymap
+         :map org-mode-map
+         ("M-["  . fold-and-focus-previous)
+         ("M-]"  . fold-and-focus-next)
+         ("s-{"  . fold-and-focus-previous-reg)
+         ("s-}"  . fold-and-focus-next-reg)
+         ("s-["  . fold-and-focus-previous-fancy)
+         ("s-]"  . fold-and-focus-next-fancy)))
 #+end_src
 
-Note that you'll need to have required =org=, =markdown-mode=, and =outshine= for the above to work.
+The minor modes simplify that, and keys come pre-defined in =fold-and-focus= keymaps. See below.
 
-Then you may want to add these to the variable =org-speed-commands-user=:
+*** Current recommendation
+:PROPERTIES:
+:custom_id:     current-recommendation
+:END:
+
+You can now simply enable minor modes.
+
+To enable the three globalized minor modes, add this =fold-and-focus= declaration to your =init.el=:
+
+#+begin_src emacs-lisp
+(use-package fold-and-focus
+  :demand t
+  :config
+  (global-fold-and-focus-org-mode)
+  (global-fold-and-focus-md-mode)
+  (global-fold-and-focus-el-mode))
+#+end_src
+
+They'll autodetect the mode you're in, and default navigation keys will be available.
+
+**** Navigation keys
+:PROPERTIES:
+:custom_id:     navigation-keys
+:END:
+
+Default navigation keys are provided by the minor modes.
+
+These will be available for Org, Markdown, and Emacs Lisp:
+
+{{{kbd(M-[)}}}  =fold-and-focus-previous=
+{{{kbd(M-])}}}  =fold-and-focus-next=
+
+{{{kbd(s-{)}}}  =fold-and-focus-previous-reg=
+{{{kbd(s-})}}}  =fold-and-focus-next-reg=
+
+{{{kbd(s-[)}}}  =fold-and-focus-previous-fancy=
+{{{kbd(s-])}}}  =fold-and-focus-next-fancy=
+
+These will be available only for Emacs Lisp:
+
+{{{kbd(s-.)}}}  =fold-and-focus-read-previous-defun=
+{{{kbd(s-/)}}}  =fold-and-focus-read-next-defun=
+
+{{{kbd(s-:)}}}  =fold-and-focus-read-previous-defun-reg=
+{{{kbd(s-")}}}  =fold-and-focus-read-next-defun-reg=
+
+{{{kbd(s-;)}}}  =fold-and-focus-read-previous-defun-fancy=
+{{{kbd(s-')}}}  =fold-and-focus-read-next-defun-fancy=
+
+You can still bind alternative keys to these commands if you prefer, of course.
+
+*** Without =use-package=
+:PROPERTIES:
+:custom_id:     without-use-package
+:END:
+
+Alternatively, if you don't have =use-package=:
+
+#+begin_src emacs-lisp
+(require 'fold-and-focus)
+(global-fold-and-focus-org-mode)
+(global-fold-and-focus-md-mode)
+(global-fold-and-focus-el-mode)
+#+end_src
+
+** =org=
+:PROPERTIES:
+:custom_id:     org-declaration
+:END:
+
+You may want to add these to the customizable variable =org-speed-commands=:
 
 #+begin_src emacs-lisp
 ("[" fold-and-focus-previous)
 ("]" fold-and-focus-next)
+("{" fold-and-focus-previous-reg)
+("}" fold-and-focus-next-reg)
 (";" fold-and-focus-previous-fancy)
 ("'" fold-and-focus-next-fancy)
 #+end_src
 
-Your outshine, if you use it, needs to have something like this:
+These keys only work when you are at the beginning of a heading:
+- asterisks when in Org
+- 3+ semicolons when in Emacs Lisp with Outshine.
+
+** =outshine=
+:PROPERTIES:
+:custom_id:     outshine-declaration
+:END:
+
+You'll only need =outshine= with this package if you want focused navigation of Emacs Lisp comment headings.
+
+Your =outshine= declaration, if you use it, needs to have something like this:
+
 #+begin_src emacs-lisp
 (use-package outshine
   :demand t
@@ -115,25 +197,42 @@ Your outshine, if you use it, needs to have something like this:
 #+end_src
 
 And then add something like this to =outshine-speed-commands-user=:
+
 #+begin_src emacs-lisp
-("[" . fold-and-focus-previous)                   ; I use these more...
-("]" . fold-and-focus-next)                       ;
-("{" . fold-and-focus-previous-fancy)
-("}" . fold-and-focus-next-fancy)
-(";" . fold-and-focus-read-previous-defun-fancy)  ; ...and these
-("'" . fold-and-focus-read-next-defun-fancy)      ;
+("[" . fold-and-focus-previous)
+("]" . fold-and-focus-next)
+("{" . fold-and-focus-previous-reg)
+("}" . fold-and-focus-next-reg)
 #+end_src
 
-These keys only work when you are exactly at the beginning of a heading: asterisks in org, 3+ semicolons in Emacs Lisp.
+The non-speed versions of these commands are already provided by =fold-and-focus-el-mode=, and should therefore be automatically available.
 
-Alternative if you don’t have =use-package=:
-#+begin_src emacs-lisp
-(require 'fold-and-focus)
-#+end_src
+The =-defun= navigation commands of =fold-and-focus= don't need =outshine=.
 
-and bind keys accordingly. (I recommend =use-package=, though.)
+* Navigation tips
+:PROPERTIES:
+:custom_id:     navigation-tips
+:END:
 
-Note that to get out of the fancy or regular narrowing, either navigate with a non-narrowing key or run {{{kbd(M-x)}}} =widen= — which you can variously map, and defaults to {{{kbd(w)}}} in the speed commands. Oh, and {{{kbd(?)}}} at speed commands shows you all keys available. Try it.
+** Getting out of narrow view
+:PROPERTIES:
+:custom_id:     getting-out-of-narrow-view
+:END:
+
+To get out of regular narrowing, you can either:
+- navigate with a non-narrowing key (=fold-and-focus-previous= or =fold-and-focus-next=) or
+- run {{{kbd(M-x)}}} =widen=, which you can map as desired (it defaults to {{{kbd(w)}}} in the speed commands).
+
+To get out of fancy narrowing, you can either:
+- navigate with a non-narrowing key (=fold-and-focus-previous= or =fold-and-focus-next=) or
+- run {{{kbd(M-x)}}} =fancy-widen=, which you can map as desired.
+
+** Speed commands
+:PROPERTIES:
+:custom_id:     speed-commands
+:END:
+
+Typing {{{kbd(?)}}} at the beginning of a heading in both =org= and =outshine= shows you the speed commands keys available.
 
 * Notes about fancy-narrow
 :PROPERTIES:
@@ -181,6 +280,8 @@ You should know that =fancy-narrow= is an unsupported package that hasn't been u
 Yet it works well for me. I like it and still use it.
 
 This is why I include it in =fold-and-focus= as an option.
+
+That said, non-narrowing and regular-narrowing don't require =fancy-narrow=, and are more stable options for =fold-and-focus= navigation.
 
 * Contributing
 :PROPERTIES:

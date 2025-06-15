@@ -5,11 +5,11 @@
 ;;---------------------------------------------------------------------------
 ;; Author:    flandrew
 ;; Created:   2021-06-11
-;; Updated:   2025-06-12
+;; Updated:   2025-06-15
 ;; Keywords:  outlines, convenience
 ;; Homepage:  <https://flandrew.srht.site/listful/software.html>
 ;;---------------------------------------------------------------------------
-;; Package-Version:  1.2.0
+;; Package-Version:  1.3-git
 ;; Package-Requires: ((emacs "25.1"))
 ;;---------------------------------------------------------------------------
 
@@ -56,9 +56,9 @@
 
 ;;; Acknowledgments:
 ;;
-;; Function ‘fold-and-focus-fancy-narrow-to-el-subtree’ was borrowed from
-;; Outshine's ‘outshine-narrow-to-subtree’, and then adapted with an added
-;; "fancy-" prefix.
+;; Outshine's ‘outshine-narrow-to-subtree’ was borrowed and simplified to
+;; create the functions ‘fold-and-focus-fancy-narrow-to-el-subtree’ and
+;; ‘fold-and-focus-narrow-to-el-subtree’.
 ;;
 ;; outshine
 ;;   SPDX-FileCopyrightText:  © Thorsten Jolitz and contributors
@@ -96,6 +96,15 @@
 (define-obsolete-function-alias
   'fold-and-focus-fancy-narrow-to-subtree
   'fold-and-focus-fancy-narrow-to-el-subtree "1.1.0")
+(define-obsolete-function-alias
+  'fold-and-focus-fold-and-show-children
+  'fold-and-focus-widen-maybe-and-hide       "1.3.0")
+(define-obsolete-function-alias
+  'fold-and-focus-fold-and-read-previous-entry
+  'fold-and-focus-go-read-previous-entry     "1.3.0")
+(define-obsolete-function-alias
+  'fold-and-focus-fold-and-read-next-entry
+  'fold-and-focus-go-read-next-entry         "1.3.0")
 
 
 ;;;; Symbols from other packages
@@ -109,8 +118,6 @@
 (declare-function org-at-heading-p           "ext:org")
 (declare-function org-back-to-heading        "ext:org")
 (declare-function org-end-of-subtree         "ext:org")
-(declare-function outshine-narrow-to-subtree "ext:outshine" ())
-(declare-function outshine-speed-move-safe   "ext:outshine" (cmd))
 
 
 ;;;; Package metadata
@@ -150,6 +157,7 @@ number of lines from the bottom of the window."
 
 ;;;; Functions
 ;;;;; Auxiliary
+;;;;;; Maybe widen
 
 (defun fold-and-focus-reg-widen-maybe ()
   "Decide whether to widen."
@@ -164,18 +172,47 @@ number of lines from the bottom of the window."
        (fancy-narrow-active-p)
        (fancy-widen)))
 
+
+;;;;;; Check whether valid mode
+
 (defun fold-and-focus-check-my-mode (&optional function-name)
-  "Check whether you are in a mode where fold-and-focus will work.
+  "Check whether fold-and-focus will work in this mode.
 Optionally, give a FUNCTION-NAME in the error message."
   (or (derived-mode-p 'org-mode)
       (derived-mode-p 'markdown-mode)
-      (bound-and-true-p outshine-mode)
-      (user-error (concat "To use %s, you need to be in either "
-                          "(1) elisp-mode with outshine-mode, or "
-                          "(2) org-mode, or "
-                          "(3) markdown-mode, or"
-                          "(4) some mode derived from one of them")
+      (derived-mode-p 'emacs-lisp-mode)
+      (user-error (concat "To use %s, your mode must be "
+                          "org, markdown, emacs-lisp, or "
+                          "derived from them")
                   (or function-name "this command"))))
+
+
+;;;;;; Check if first or last subtrees
+
+(defun fold-and-focus--find-heading (count)
+  "Search COUNT headings forwards, or return nil."
+  (re-search-forward
+   (format "^\\(?:%s\\)" outline-regexp)
+   nil t count))
+
+(defun fold-and-focus--before-1st-p ()
+  "Is this before the first heading?"
+  (save-excursion
+    (goto-char (line-end-position))
+    (null (fold-and-focus--find-heading -1))))
+
+(defun fold-and-focus--1st-p ()
+  "Is this the first subtree?"
+  (save-excursion
+    (goto-char (line-end-position))
+    (when (fold-and-focus--find-heading -1)
+      (null (fold-and-focus--find-heading -1)))))
+
+(defun fold-and-focus--last-p ()
+  "Is this the last subtree?"
+  (save-excursion
+    (goto-char (line-end-position))
+    (null (fold-and-focus--find-heading 1))))
 
 
 ;;;;; Core
@@ -195,6 +232,20 @@ Use the command `\\[fancy-widen]' to see the whole buffer again."
                    (backward-char 1))
               (point))))))
 
+(defun fold-and-focus--read-entry-org (&optional narrow-option)
+  "Focus on Org entry to read it.
+If NARROW-OPTION is :reg or :fancy, narrow accordingly."
+  (pcase narrow-option
+    (:reg   (when (fboundp 'org-narrow-to-subtree)
+              (if (fboundp 'recursive-narrow-or-widen-dwim)
+                  (recursive-narrow-or-widen-dwim)
+                (org-narrow-to-subtree))))
+    (:fancy (when (fboundp 'fancy-narrow-to-region)
+              (fold-and-focus-fancy-narrow-to-org-subtree))))
+  (unless (bound-and-true-p org-sticky-header-mode)
+    (when (fboundp 'org-display-outline-path)
+      (org-display-outline-path))))
+
 
 ;;;;;; Specific to Markdown
 
@@ -212,19 +263,46 @@ Use the command `\\[fancy-widen]' to see the whole buffer again."
                    (backward-char 1))
               (point))))))
 
+(defun fold-and-focus--read-entry-md (&optional narrow-option)
+  "Focus on Markdown entry to read it.
+If NARROW-OPTION is :reg or :fancy, narrow accordingly."
+  (pcase narrow-option
+    (:reg   (when (fboundp 'markdown-narrow-to-subtree)
+              (if (fboundp 'recursive-narrow-save-position)
+                  (recursive-narrow-save-position
+                   (markdown-narrow-to-subtree))
+                (markdown-narrow-to-subtree))))
+    (:fancy (when (fboundp 'fancy-narrow-to-region)
+              (fold-and-focus-fancy-narrow-to-md-subtree)))))
+
 
 ;;;;;; Specific to Emacs Lisp
 
+(defun fold-and-focus-narrow-to-el-subtree ()
+  "Narrow to the current elisp comments subtree.
+Use the command ‘\\[widen]’ to see the whole buffer again."
+  (interactive)
+  (outline-mark-subtree)
+  (when (use-region-p)
+    (narrow-to-region (region-beginning) (region-end)))
+  (deactivate-mark))
+
 (defun fold-and-focus-fancy-narrow-to-el-subtree ()
   "Fancy-narrow to the current elisp comments subtree.
-Use the command `\\[fancy-widen]' to see the whole buffer again."
+Use the command ‘\\[fancy-widen]’ to see the whole buffer again."
   (interactive)
-  (if (outline-on-heading-p)
-      (progn (outline-mark-subtree)
-             (and (use-region-p)
-                  (fancy-narrow-to-region (region-beginning) (region-end)))
-             (deactivate-mark))
-    (message "Not at headline, cannot narrow to subtree")))
+  (outline-mark-subtree)
+  (when (use-region-p)
+    (fancy-narrow-to-region (region-beginning) (region-end)))
+  (deactivate-mark))
+
+(defun fold-and-focus--read-entry-el (&optional narrow-option)
+  "Focus on Emacs Lisp entry to read it.
+If NARROW-OPTION is :reg or :fancy, narrow accordingly."
+  (pcase narrow-option
+    (:reg   (fold-and-focus-narrow-to-el-subtree))
+    (:fancy (when (fboundp 'fancy-narrow-to-region)
+              (fold-and-focus-fancy-narrow-to-el-subtree)))))
 
 (defun fold-and-focus-read-defun (&optional narrow-option)
   "In Emacs Lisp mode, focus on defun to read it.
@@ -254,21 +332,14 @@ If NARROW-OPTION is :reg, try to widen first."
 
 ;;;;;; For all modes
 
-(defun fold-and-focus-fold-and-show-children (&optional narrow-option)
+(defun fold-and-focus-widen-maybe-and-hide (&optional narrow-option)
   "Fold and show children.
 If NARROW-OPTION is :reg, try to widen first."
   (fold-and-focus-fancy-widen-maybe)
   (pcase narrow-option
-    (:reg  (fold-and-focus-reg-widen-maybe)))
-  (next-logical-line)
-  (cond
-   ((bound-and-true-p outshine-mode)
-    (outshine-speed-move-safe 'outline-previous-visible-heading))
-   ((or (derived-mode-p 'org-mode)
-        (derived-mode-p 'markdown-mode))
-    (outline-previous-visible-heading 1)))
-  (outline-hide-subtree)
-  (outline-show-children))
+    (:reg (fold-and-focus-reg-widen-maybe)))
+  (outline-back-to-heading)
+  (outline-hide-subtree))
 
 (defun fold-and-focus-read-entry (&optional narrow-option)
   "Focus on entry to read it.
@@ -277,75 +348,54 @@ If NARROW-OPTION is :reg or :fancy, narrow accordingly."
   (outline-show-children)
   (outline-show-entry)
   (recenter-top-bottom fold-and-focus-recenter-position)
-  (cond
-   ((derived-mode-p 'org-mode)
-    (pcase narrow-option
-      (:reg   (when (fboundp 'org-narrow-to-subtree)
-                (if (fboundp 'recursive-narrow-or-widen-dwim)
-                    (recursive-narrow-or-widen-dwim)
-                  (org-narrow-to-subtree))))
-      (:fancy (when (fboundp 'fancy-narrow-to-region)
-                (fold-and-focus-fancy-narrow-to-org-subtree))))
-    (unless (bound-and-true-p org-sticky-header-mode)
-      (when (fboundp 'org-display-outline-path)
-        (org-display-outline-path))))
+  (cond ((derived-mode-p 'org-mode)
+         (fold-and-focus--read-entry-org narrow-option))
+        ((derived-mode-p 'markdown-mode)
+         (fold-and-focus--read-entry-md  narrow-option))
+        ((derived-mode-p 'emacs-lisp-mode)
+         (fold-and-focus--read-entry-el  narrow-option))))
 
-   ((derived-mode-p 'markdown-mode)
-    (pcase narrow-option
-      (:reg   (when (fboundp 'markdown-narrow-to-subtree)
-                (if (fboundp 'recursive-narrow-save-position)
-                    (recursive-narrow-save-position
-                     (markdown-narrow-to-subtree))
-                  (markdown-narrow-to-subtree))))
-      (:fancy (when (fboundp 'fancy-narrow-to-region)
-                (fold-and-focus-fancy-narrow-to-md-subtree)))))
-
-   ((bound-and-true-p outshine-mode)
-    (pcase narrow-option
-      (:reg   (when (fboundp 'outshine-narrow-to-subtree)
-                (outshine-narrow-to-subtree)))
-      (:fancy (when (fboundp 'fancy-narrow-to-region)
-                (fold-and-focus-fancy-narrow-to-el-subtree)))))))
-
-(defun fold-and-focus-fold-and-read-previous-entry (&optional narrow-option)
-  "Fold and read previous entry.
+(defun fold-and-focus-go-read-previous-entry (&optional narrow-option)
+  "Go read previous entry.
 If NARROW-OPTION is :reg or :fancy, narrow accordingly."
-  (fold-and-focus-fold-and-show-children narrow-option)
-  (cond ((or (derived-mode-p 'org-mode)
-             (derived-mode-p 'markdown-mode))
-         (outline-previous-visible-heading 1))
-        ((bound-and-true-p outshine-mode)
-         (outshine-speed-move-safe 'outline-previous-visible-heading)))
-  (fold-and-focus-read-entry narrow-option))
+  (if (fold-and-focus--before-1st-p)
+      (message "Before first heading")
+    (fold-and-focus-widen-maybe-and-hide narrow-option)
+    (if (fold-and-focus--1st-p)
+      (message "No previous subtree")
+      (outline-previous-visible-heading 1)
+      (fold-and-focus-read-entry narrow-option))))
 
-(defun fold-and-focus-fold-and-read-next-entry (&optional narrow-option)
-  "Fold and read next entry.
+(defun fold-and-focus-go-read-next-entry (&optional narrow-option)
+  "Go read next entry.
 If NARROW-OPTION is :reg or :fancy, narrow accordingly."
-  (fold-and-focus-fold-and-show-children narrow-option)
-  (cond ((or (derived-mode-p 'org-mode)
-             (derived-mode-p 'markdown-mode))
-         (outline-next-visible-heading 1))
-        ((bound-and-true-p outshine-mode)
-         (outshine-speed-move-safe 'outline-next-visible-heading)))
-  (fold-and-focus-read-entry narrow-option))
+  (if (fold-and-focus--before-1st-p)
+      (progn (outline-next-visible-heading 1)
+             (fold-and-focus-read-entry narrow-option))
+    (fold-and-focus-widen-maybe-and-hide narrow-option)
+    (if (fold-and-focus--last-p)
+        (message "No next subtree")
+      (outline-show-children)
+      (outline-next-visible-heading 1)
+      (fold-and-focus-read-entry narrow-option))))
 
 
-;;;;; Navigation
-;;;;;; by subtree: Emacs Lisp (with Outshine), Org, or Markdown
+;;;;; Navigation commands
+;;;;;; by subtree: Emacs Lisp, Org, or Markdown
 
 ;;;###autoload
 (defun fold-and-focus-previous ()
   "Fold all, read previous entry. No further narrowing."
   (interactive)
   (fold-and-focus-check-my-mode this-command)
-  (fold-and-focus-fold-and-read-previous-entry))
+  (fold-and-focus-go-read-previous-entry))
 
 ;;;###autoload
 (defun fold-and-focus-next ()
   "Fold all, read next entry. No further narrowing."
   (interactive)
   (fold-and-focus-check-my-mode this-command)
-  (fold-and-focus-fold-and-read-next-entry))
+  (fold-and-focus-go-read-next-entry))
 
 ;;;###autoload
 (defun fold-and-focus-previous-reg ()
@@ -353,7 +403,7 @@ If NARROW-OPTION is :reg or :fancy, narrow accordingly."
 Narrow to it (recursively, if possible)."
   (interactive)
   (fold-and-focus-check-my-mode this-command)
-  (fold-and-focus-fold-and-read-previous-entry :reg))
+  (fold-and-focus-go-read-previous-entry :reg))
 
 ;;;###autoload
 (defun fold-and-focus-next-reg ()
@@ -361,24 +411,24 @@ Narrow to it (recursively, if possible)."
 Narrow to it (recursively, if possible)."
   (interactive)
   (fold-and-focus-check-my-mode this-command)
-  (fold-and-focus-fold-and-read-next-entry :reg))
+  (fold-and-focus-go-read-next-entry :reg))
 
 ;;;###autoload
 (defun fold-and-focus-previous-fancy ()
   "Fold all, read previous entry. Fancy-narrow to it."
   (interactive)
   (fold-and-focus-check-my-mode this-command)
-  (fold-and-focus-fold-and-read-previous-entry :fancy))
+  (fold-and-focus-go-read-previous-entry :fancy))
 
 ;;;###autoload
 (defun fold-and-focus-next-fancy ()
   "Fold all, read next entry. Fancy-narrow to it."
   (interactive)
   (fold-and-focus-check-my-mode this-command)
-  (fold-and-focus-fold-and-read-next-entry :fancy))
+  (fold-and-focus-go-read-next-entry :fancy))
 
 
-;;;;;; by defun: Emacs Lisp (Outshine not needed)
+;;;;;; by defun: Emacs Lisp
 
 ;;;###autoload
 (defun fold-and-focus-read-previous-defun (&optional narrow-option)
@@ -538,7 +588,6 @@ Either a string to display in the mode line when
 ;;;###autoload
 (define-minor-mode fold-and-focus-el-mode
   "Enable keys for ‘fold-and-focus’ in ‘emacs-lisp-mode’ or derived.
-Minor mode ‘outshine-mode’ must also be available, and enabled.
 See also ‘fold-and-focus-el-mode-lighter’ and
 ‘global-fold-and-focus-el-mode’."
   :init-value nil
@@ -547,9 +596,8 @@ See also ‘fold-and-focus-el-mode-lighter’ and
 
 (defun fold-and-focus--turn-on-el-mode ()
   "Enable ‘fold-and-focus-el-mode’ globally."
-  (and (bound-and-true-p outshine-mode)
-       (derived-mode-p 'emacs-lisp-mode)
-       (fold-and-focus-el-mode)))
+  (when (derived-mode-p 'emacs-lisp-mode)
+    (fold-and-focus-el-mode)))
 
 ;;;###autoload
 (define-globalized-minor-mode global-fold-and-focus-el-mode

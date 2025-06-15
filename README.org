@@ -364,7 +364,7 @@ See my page [[https://flandrew.srht.site/listful/software.html][Software]] for i
 :PROPERTIES:
 :custom_id:          news
 :END:
-** 1.3.0 (unreleased — not yet tagged)
+** 1.3.0
 :PROPERTIES:
 :custom_id:          news-1.3.0
 :END:

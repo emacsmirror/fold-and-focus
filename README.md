@@ -3,6 +3,9 @@
 
 [Read Fold and Focus's README here](https://flandrew.srht.site/listful/sw-emacs-fold-and-focus.html).
 
+See also:
+- [Focused navigation in Markdown](https://flandrew.srht.site/listful/focused-navigation-in-markdown.html)
+
 
 ## License
 

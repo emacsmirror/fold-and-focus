@@ -27,13 +27,11 @@ Whenever you move forward or backward, it:
 4. Keeps the heading always at a fixed distance from the top of the window.
    (default: 2 lines when not narrowed, but you can change that).
 
-For this to work with Emacs Lisp files, you need to have the [[https://github.com/alphapapa/outshine][Outshine package]] installed. It gives you an Org Mode look and feel, with colored headings and the possibility to fold and expand Elisp levels as if you were in Org Mode.
-
 ** Narrowing
 :PROPERTIES:
 :custom_id:          narrowing
 :END:
-In both modes, you can optionally also narrow to the subtree you’re currently on.
+In all modes, you can optionally also narrow to the subtree you’re currently in.
 
 #+caption: Fancy-narrowed fold-and-focus in Emacs Lisp mode
 #+attr_html: :alt elisp-fancy :title Focus on one “subtree” at a time :align center
@@ -44,9 +42,7 @@ This can be done with:
 1. regular narrowing, which will actually try [[https://github.com/nflath/recursive-narrow][recursive-narrowing]], if you have it; or
 2. [[https://github.com/Malabarba/fancy-narrow][fancy-narrowing]]
 
-None of these external packages are required if you want it only for Org or Markdown modes, and are satisfied with regular narrowing or non-narrowing.
-
-Personally, the one I use the most in Org is the non-narrowing version: it’s faster, keeps the bullets-over-asterisks overlays, and still shows me enough context. Reading Org files has become much nicer with that.
+Neither of these external packages is required if you are satisfied with regular narrowing or non-narrowing.
 
 ** By defun
 :PROPERTIES:
@@ -185,9 +181,9 @@ These keys only work when you are at the beginning of a heading:
 :custom_id:          outshine-declaration
 :END:
 
-You'll only need =outshine= with this package if you want focused navigation of Emacs Lisp comment headings.
+The [[https://github.com/alphapapa/outshine][Outshine package]] is /no longer needed/ to =fold-and-focus= in Emacs Lisp.
 
-Your =outshine= declaration, if you use it, needs to have something like this:
+But if you use it, its =use-package= declaration needs to have something like this:
 
 #+begin_src emacs-lisp
 (use-package outshine
@@ -196,7 +192,7 @@ Your =outshine= declaration, if you use it, needs to have something like this:
   :hook   ((emacs-lisp-mode lisp-mode) . outshine-mode))
 #+end_src
 
-And then add something like this to =outshine-speed-commands-user=:
+And then you can add commands to =outshine-speed-commands-user=:
 
 #+begin_src emacs-lisp
 ("[" . fold-and-focus-previous)
@@ -207,12 +203,85 @@ And then add something like this to =outshine-speed-commands-user=:
 
 The non-speed versions of these commands are already provided by =fold-and-focus-el-mode=, and should therefore be automatically available.
 
-The =-defun= navigation commands of =fold-and-focus= don't need =outshine=.
-
 * Navigation tips
 :PROPERTIES:
-:custom_id:     navigation-tips
+:custom_id:          navigation-tips
 :END:
+
+** Navigating elisp comment headings
+:PROPERTIES:
+:custom_id:          navigating-elisp-comment-headings
+:END:
+
+To navigate the comment headings of Emacs Lisp buffers, you need =outline-regexp= to have a suitable value. Otherwise, =fold-and-focus-previous= and =-next= won't find the headings.
+
+The default value of =outline-regexp= in Emacs Lisp is this:
+
+#+begin_src emacs-lisp :eval no
+(with-temp-buffer
+  (let (emacs-lisp-mode-hook)
+    (emacs-lisp-mode)
+    outline-regexp))
+=> ";;;;* [^ 	\n]\\|(\\|\\(^;;;###\\(\\([-[:alnum:]]+?\\)-\\)?\\(autoload\\)\\)"
+#+end_src
+
+It won't work well, because it also matches top-level declarations such as =(defvar…)= and =(defun…)=.
+
+For Emacs Lisp, Fold and Focus has two sets of commands — one to navigate only headings, another to navigate only defuns. With the above, you'd constantly stop at both when trying to navigate only headings.
+
+So you need just the beginning of the above: =";;;;* "=.
+
+How do you do that? Here are a few options:
+
+*** Add it to the =Local Variables:= list
+:PROPERTIES:
+:custom_id:          add-it-to-the-local-variables-list
+:END:
+
+The docstring of =outline-regexp= says:
+
+#+begin_quote
+The recommended way to set this is with a Local Variables: list in the file it applies to.
+#+end_quote
+
+So for your own Emacs Lisp files, you could do just that. Here's how =fold-and-focus.el= ends:
+
+#+begin_src emacs-lisp
+;; Local Variables:
+;; coding:                     utf-8
+;; indent-tabs-mode:           nil
+;; sentence-end-double-space:  nil
+;; outline-regexp:             ";;;;* "
+;; End:
+
+;;; fold-and-focus.el ends here
+#+end_src
+
+But that doesn't solve the problem when navigating /other people/'s files that don't set this variable.
+
+*** Use =setq-local=
+:PROPERTIES:
+:custom_id:          use-setq-local
+:END:
+
+If you navigate to, say, =org.el=, you'll see that =outline-regexp='s value is the unsuitable default.
+
+Assuming you have =pp-eval-expression= bound to {{{kbd(M-:)}}}, you could simply:
+
+{{{kbd(M-:)}}} =(setq-local outline-regexp ";;;;* ")= {{{kbd(RET)}}}.
+
+Navigation should work now.
+
+If you'd want to do that often, it'd be convenient to set up a hook that can =setq-local= this variable whenever you visit Emacs Lisp files.
+
+*** Use =outshine=
+:PROPERTIES:
+:custom_id:          use-outshine
+:END:
+
+Another option is to use the [[https://github.com/alphapapa/outshine][Outshine package]].
+
+Besides setting a suitable =outline-regexp=, it offers useful features such as colored elisp comment headings and org-like one-key speed commands to work on these headings.
 
 ** Getting out of narrow view
 :PROPERTIES:
@@ -220,10 +289,11 @@ The =-defun= navigation commands of =fold-and-focus= don't need =outshine=.
 :END:
 
 To get out of regular narrowing, you can either:
-- navigate with a non-narrowing key (=fold-and-focus-previous= or =fold-and-focus-next=) or
+- narrow-navigate all the way to the beginning or end of the buffer or
 - run {{{kbd(M-x)}}} =widen=, which you can map as desired (it defaults to {{{kbd(w)}}} in the speed commands).
 
 To get out of fancy narrowing, you can either:
+- fancy-narrow-navigate all the way to the beginning or end of the buffer or
 - navigate with a non-narrowing key (=fold-and-focus-previous= or =fold-and-focus-next=) or
 - run {{{kbd(M-x)}}} =fancy-widen=, which you can map as desired.
 
@@ -232,7 +302,7 @@ To get out of fancy narrowing, you can either:
 :custom_id:          speed-commands
 :END:
 
-Typing {{{kbd(?)}}} at the beginning of a heading in both =org= and =outshine= shows you the speed commands keys available.
+Typing {{{kbd(?)}}} at the beginning of a heading in =org= or (if you have it) =outshine= shows you the speed commands keys available.
 
 * Notes about fancy-narrow
 :PROPERTIES:

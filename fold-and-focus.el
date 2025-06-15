@@ -320,7 +320,7 @@ If NARROW-OPTION is :reg or :fancy, narrow accordingly."
 If NARROW-OPTION is :reg, try to widen first."
   (fold-and-focus-fancy-widen-maybe)
   (pcase narrow-option
-    (:reg   (fold-and-focus-reg-widen-maybe)))
+    (:reg (fold-and-focus-reg-widen-maybe)))
   (end-of-defun e)
   (beginning-of-defun b)
   (when (outline-invisible-p)

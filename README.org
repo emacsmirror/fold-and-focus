@@ -6,14 +6,14 @@
 
 * Overview
 :PROPERTIES:
-:custom_id:     overview
+:custom_id:          overview
 :END:
 
 Fold and Focus helps you navigate Org, Markdown, and Emacs Lisp files with focused attention: one thing at a time.
 
 ** Regular
 :PROPERTIES:
-:custom_id:     regular
+:custom_id:          regular
 :END:
 #+caption: Regular fold-and-focus in Org Mode
 #+attr_html: :alt org-regular :title Focus on one subtree's body at a time :align center
@@ -31,7 +31,7 @@ For this to work with Emacs Lisp files, you need to have the [[https://github.co
 
 ** Narrowing
 :PROPERTIES:
-:custom_id:     narrowing
+:custom_id:          narrowing
 :END:
 In both modes, you can optionally also narrow to the subtree you’re currently on.
 
@@ -50,7 +50,7 @@ Personally, the one I use the most in Org is the non-narrowing version: it’s f
 
 ** By defun
 :PROPERTIES:
-:custom_id:     by-defun
+:custom_id:          by-defun
 :END:
 Finally, there’re functions for navigation by defun, which always keeps its beginning at exactly the same screen position and, optionally, narrows to it.
 
@@ -60,7 +60,7 @@ Finally, there’re functions for navigation by defun, which always keeps its be
 
 * Installation
 :PROPERTIES:
-:custom_id:     installation
+:custom_id:          installation
 :END:
 
 See my page [[https://flandrew.srht.site/listful/software.html][Software]] for the most up-to-date instructions on how to download and install any of my Emacs packages.
@@ -69,12 +69,12 @@ Having downloaded and installed the package and its dependencies, adapt the conf
 
 ** =fold-and-focus=
 :PROPERTIES:
-:custom_id:     fold-and-focus-declaration
+:custom_id:          fold-and-focus-declaration
 :END:
 
 *** Previous recommendation
 :PROPERTIES:
-:custom_id:     previous-recommendation
+:custom_id:          previous-recommendation
 :END:
 
 In previous versions, you had to map keys yourself — like this:
@@ -85,19 +85,19 @@ In previous versions, you had to map keys yourself — like this:
   :after org
   :bind (;; Add fold-and-focus keys to this keymap
          :map org-mode-map
-         ("M-["  . fold-and-focus-previous)
-         ("M-]"  . fold-and-focus-next)
-         ("s-{"  . fold-and-focus-previous-reg)
-         ("s-}"  . fold-and-focus-next-reg)
-         ("s-["  . fold-and-focus-previous-fancy)
-         ("s-]"  . fold-and-focus-next-fancy)))
+         ("M-[" . fold-and-focus-previous)
+         ("M-]" . fold-and-focus-next)
+         ("s-{" . fold-and-focus-previous-reg)
+         ("s-}" . fold-and-focus-next-reg)
+         ("s-[" . fold-and-focus-previous-fancy)
+         ("s-]" . fold-and-focus-next-fancy)))
 #+end_src
 
 The minor modes simplify that, and keys come pre-defined in =fold-and-focus= keymaps. See below.
 
 *** Current recommendation
 :PROPERTIES:
-:custom_id:     current-recommendation
+:custom_id:          current-recommendation
 :END:
 
 You can now simply enable minor modes.
@@ -117,7 +117,7 @@ They'll autodetect the mode you're in, and default navigation keys will be avail
 
 **** Navigation keys
 :PROPERTIES:
-:custom_id:     navigation-keys
+:custom_id:          navigation-keys
 :END:
 
 Default navigation keys are provided by the minor modes.
@@ -148,7 +148,7 @@ You can still bind alternative keys to these commands if you prefer, of course.
 
 *** Without =use-package=
 :PROPERTIES:
-:custom_id:     without-use-package
+:custom_id:          without-use-package
 :END:
 
 Alternatively, if you don't have =use-package=:
@@ -162,7 +162,7 @@ Alternatively, if you don't have =use-package=:
 
 ** =org=
 :PROPERTIES:
-:custom_id:     org-declaration
+:custom_id:          org-declaration
 :END:
 
 You may want to add these to the customizable variable =org-speed-commands=:
@@ -182,7 +182,7 @@ These keys only work when you are at the beginning of a heading:
 
 ** =outshine=
 :PROPERTIES:
-:custom_id:     outshine-declaration
+:custom_id:          outshine-declaration
 :END:
 
 You'll only need =outshine= with this package if you want focused navigation of Emacs Lisp comment headings.
@@ -216,7 +216,7 @@ The =-defun= navigation commands of =fold-and-focus= don't need =outshine=.
 
 ** Getting out of narrow view
 :PROPERTIES:
-:custom_id:     getting-out-of-narrow-view
+:custom_id:          getting-out-of-narrow-view
 :END:
 
 To get out of regular narrowing, you can either:
@@ -229,19 +229,19 @@ To get out of fancy narrowing, you can either:
 
 ** Speed commands
 :PROPERTIES:
-:custom_id:     speed-commands
+:custom_id:          speed-commands
 :END:
 
 Typing {{{kbd(?)}}} at the beginning of a heading in both =org= and =outshine= shows you the speed commands keys available.
 
 * Notes about fancy-narrow
 :PROPERTIES:
-:custom_id:     notes-about-fancy-narrow
+:custom_id:          notes-about-fancy-narrow
 :END:
 
 ** Possible bug when saving
 :PROPERTIES:
-:custom_id:     possible-bug-when-saving
+:custom_id:          possible-bug-when-saving
 :END:
 
 Do you use =fancy-narrow=? Then you may see a bug when saving buffers while fancy-narrowed.
@@ -272,7 +272,7 @@ If that works for you, add it to your =init.el=.
 
 ** Lack of support
 :PROPERTIES:
-:custom_id:     lack-of-support
+:custom_id:          lack-of-support
 :END:
 
 You should know that =fancy-narrow= is an unsupported package that hasn't been updated by Artur Malabarba since 2017.
@@ -285,7 +285,7 @@ That said, non-narrowing and regular-narrowing don't require =fancy-narrow=, and
 
 * Contributing
 :PROPERTIES:
-:custom_id:     contributing
+:custom_id:          contributing
 :END:
 
 See my page [[https://flandrew.srht.site/listful/software.html][Software]] for information about how to contribute to any of my Emacs packages.
@@ -357,7 +357,7 @@ This release brings these new commands:
 
 * License
 :PROPERTIES:
-:custom_id:     license
+:custom_id:          license
 :END:
 
 This project follows the [[https://reuse.software/][REUSE]] [[https://reuse.software/spec][Specification]] ([[https://reuse.software/faq][FAQ]]), which in turn is built upon [[https://spdx.org][SPDX]].

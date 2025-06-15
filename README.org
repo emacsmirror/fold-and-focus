@@ -362,29 +362,69 @@ See my page [[https://flandrew.srht.site/listful/software.html][Software]] for i
 
 * News
 :PROPERTIES:
-:custom_id:     news
+:custom_id:          news
 :END:
+** 1.3.0 (unreleased — not yet tagged)
+:PROPERTIES:
+:custom_id:          news-1.3.0
+:END:
+*** Fold and Focus News
+
+This release brings smoothier navigation at document boundaries.
+
+Moreover, Emacs Lisp comments subtrees navigation no longer depends on the Outshine package.
+*** New features
+**** Removed dependencies
+***** Outshine is no longer a dependency
+Until now, to =fold-and-focus= Emacs Lisp comments subtrees you needed the minor mode provided by =outshine=. This is no longer the case.
+
+Yet note that you'll need a proper =outline-regexp= for the navigation to work. Read [[#navigating-elisp-comment-headings][Navigating elisp comment headings]] for some options.
+**** New command
+***** fold-and-focus-narrow-to-el-subtree =()=
+Narrow to current elisp comments subtree.
+*** Fixes
+**** Smooth navigation at document boundaries ([[https://todo.sr.ht/~flandrew/fold-and-focus/1][#1]]) ([[https://todo.sr.ht/~flandrew/fold-and-focus/2][#2]])
+Now when you =fold-and-focus= all the way to the beginning or end of a document, the response is more predictable, and you can smoothly stop or go back to where you came from. And if you were navigating narrowed, the buffer will widen if you try to go beyond the first or last subtree.
+
+With these improvements, two open bugs got fixed.
+*** Changes
+**** New function names
+***** fold-and-focus-widen-maybe-and-hide =()=
+is the new name of now obsoleted =fold-and-focus-fold-and-show-children=.
+***** fold-and-focus-go-read-previous-entry =()=
+is the new name of now obsoleted =fold-and-focus-fold-and-read-previous-entry=.
+***** fold-and-focus-go-read-next-entry =()=
+is the new name of now obsoleted =fold-and-focus-fold-and-read-next-entry=.
 ** 1.2.0
+:PROPERTIES:
+:custom_id:          news-1.2.0
+:END:
 This release brings *three minor modes* and their globalized versions.
 
 They autodetect if you are in *Org*, *Markdown*, or *Emacs Lisp* (with Outshine).
 
 If so, default keybindings are enabled for focused navigation.
-*** New minor modes
+*** New features
+**** New minor modes
 This release brings these new minor modes:
-**** fold-and-focus-org-mode =(&optional arg)=
+***** fold-and-focus-org-mode =(&optional arg)=
 Enable subtree navigation keys when in =org-mode= or derived.
-**** fold-and-focus-md-mode =(&optional arg)=
+***** fold-and-focus-md-mode =(&optional arg)=
 Enable subtree navigation keys when in =markdown-mode= or derived.
-**** fold-and-focus-el-mode =(&optional arg)=
+***** fold-and-focus-el-mode =(&optional arg)=
 Enable subtree navigation keys when in =emacs-lisp-mode= or derived when =outshine-mode= is available and enabled.
-**** global-fold-and-focus-org-mode =(&optional arg)=
+***** global-fold-and-focus-org-mode =(&optional arg)=
 Enable =fold-and-focus-org-mode= globally.
-**** global-fold-and-focus-md-mode =(&optional arg)=
+***** global-fold-and-focus-md-mode =(&optional arg)=
 Enable =fold-and-focus-md-mode= globally.
-**** global-fold-and-focus-el-mode =(&optional arg)=
+***** global-fold-and-focus-el-mode =(&optional arg)=
 Enable =fold-and-focus-el-mode= globally.
 ** 1.1.0
+:PROPERTIES:
+:custom_id:          news-1.1.0
+:END:
+*** Fold and Focus News
+
 This release adds Markdown support.
 
 It also adds support for derived modes.
@@ -393,18 +433,20 @@ So you can now enjoy focused navigation when in:
 - =org-mode= and derived
 - =markdown-mode= and derived (including =gfm-mode=)
 - =emacs-lisp-mode= and derived (if =outshine-mode= is on)
-*** New commands
-This release brings these new commands:
-**** fold-and-focus-fancy-narrow-to-org-subtree =()=
+*** New features
+**** New commands
+***** fold-and-focus-fancy-narrow-to-org-subtree =()=
 Fancy-narrow to current org subtree.
-**** fold-and-focus-fancy-narrow-to-md-subtree =()=
+***** fold-and-focus-fancy-narrow-to-md-subtree =()=
 Fancy-narrow to current markdown subtree.
-*** Renamed function
-This function has been renamed:
-**** fold-and-focus-fancy-narrow-to-subtree =()=
-It's now named =fold-and-focus-fancy-narrow-to-el-subtree=.
-Use it to fancy-narrow to current elisp comments subtree.
+*** Changes
+**** New command name
+***** fold-and-focus-fancy-narrow-to-el-subtree =()=
+is the new name of now obsoleted =fold-and-focus-fancy-narrow-to-subtree=.
 ** 1.0.0
+:PROPERTIES:
+:custom_id:          news-1.0.0
+:END:
 *** Fold and Focus Breaking News
 
 To help preserve separation of namespaces, the prefixes of Fold and Focus's functions and variables have all changed from =fnf-= to =fold-and-focus-=.
@@ -420,10 +462,10 @@ You may also want to have a look at customizations you may have made in Fold and
 - =(customize-group "fold-and-focus")  ;<--C-x C-e=
 
 *Note*: The old symbols have for now been marked as obsolete and aliased to the new ones to avoid any sudden breakage. However, these aliases may be removed without further notice. So if any of the adjustments above apply to you, better do them already, before new releases.
-*** New commands
-This release brings these new commands:
-**** fold-and-focus-see-news =()=
-**** fold-and-focus-see-readme =(&optional heading narrow)=
+*** New features
+**** New commands
+***** fold-and-focus-see-news =()=
+***** fold-and-focus-see-readme =(&optional heading narrow)=
 
 * License
 :PROPERTIES:
